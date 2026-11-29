@@ -1,0 +1,2550 @@
+{
+  "project": {
+    "name_pl": "Wyspa Energetyczna — Model BIM 4D i Symulacja Pracy",
+    "site_dimensions_m": {
+      "width_x": 240.0,
+      "depth_z": 160.0
+    },
+    "construction_start_date": "2027-03-01",
+    "construction_end_date": "2027-07-28",
+    "total_duration_days": 149,
+    "default_relation": "ZA"
+  },
+  "objects": [
+    {
+      "id": "site_roads_prep",
+      "build_no": "F1",
+      "name_pl": "Drogi dojazdowe, niwelacja, ogrodzenie i biuro budowy",
+      "zone": "Strefa F: Drogi i Zaplecze",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 240.0,
+        "height_y": 0.3,
+        "z_or_length": 160.0
+      },
+      "position_m": {
+        "x": 120.0,
+        "y": -0.15,
+        "z": 80.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Przejęcie terenu, niwelacja, drogi tymcz./docelowe, ogrodzenie, zaplecze"
+    },
+    {
+      "id": "site_lighting",
+      "build_no": "F2",
+      "name_pl": "Oświetlenie terenu i ciągów komunikacyjnych",
+      "zone": "Strefa F: Drogi i Zaplecze",
+      "shape_type": "cylinder",
+      "dimensions_m": {
+        "x_or_diameter": 0.3,
+        "height_y": 9.0,
+        "z_or_length": 0.3
+      },
+      "position_m": {
+        "x": 78.0,
+        "y": 0.0,
+        "z": 75.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Słupy oświetleniowe wzdłuż dróg i placów (bez kolizji z innymi pracami)"
+    },
+    {
+      "id": "wind_turbine",
+      "build_no": "1",
+      "name_pl": "Turbina wiatrowa (maszt + wirnik)",
+      "zone": "Strefa E: OZE",
+      "shape_type": "cylinder",
+      "dimensions_m": {
+        "x_or_diameter": 3.5,
+        "height_y": 45.0,
+        "z_or_length": 28.0
+      },
+      "position_m": {
+        "x": 205.0,
+        "y": 0.0,
+        "z": 142.0
+      },
+      "safety_radius_m": 15.0,
+      "notes": "Maszt Ø 3,5×45 m; wirnik Ø 28 m"
+    },
+    {
+      "id": "pv_field",
+      "build_no": "2",
+      "name_pl": "Farma fotowoltaiczna (PV)",
+      "zone": "Strefa E: OZE",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 70.0,
+        "height_y": 2.5,
+        "z_or_length": 18.0
+      },
+      "position_m": {
+        "x": 55.0,
+        "y": 0.0,
+        "z": 142.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Zespół stołów PV pochylonych w osi Z"
+    },
+    {
+      "id": "water_well",
+      "build_no": "3",
+      "name_pl": "Studnia głębinowa",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "cylinder",
+      "dimensions_m": {
+        "x_or_diameter": 3.0,
+        "height_y": 4.0,
+        "z_or_length": 3.0
+      },
+      "position_m": {
+        "x": 95.0,
+        "y": 0.0,
+        "z": 92.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Obudowa głowicy studni wody surowej (start ciągu wodno-H2)"
+    },
+    {
+      "id": "water_treatment",
+      "build_no": "4",
+      "name_pl": "Stacja uzdatniania wody (SUW)",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 14.0,
+        "height_y": 5.5,
+        "z_or_length": 10.0
+      },
+      "position_m": {
+        "x": 112.0,
+        "y": 0.0,
+        "z": 92.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Moduł demineralizacji pod elektrolizer"
+    },
+    {
+      "id": "electrolyzer",
+      "build_no": "5",
+      "name_pl": "Elektrolizer H2",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 16.0,
+        "height_y": 6.0,
+        "z_or_length": 9.0
+      },
+      "position_m": {
+        "x": 132.0,
+        "y": 0.0,
+        "z": 92.0
+      },
+      "safety_radius_m": 12.0,
+      "notes": "Produkcja H2 + odzysk ciepła niskotemperaturowego"
+    },
+    {
+      "id": "h2_compressor_dryer",
+      "build_no": "6",
+      "name_pl": "Sprężarka i osuszanie H2",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 10.0,
+        "height_y": 4.5,
+        "z_or_length": 7.0
+      },
+      "position_m": {
+        "x": 150.0,
+        "y": 0.0,
+        "z": 92.0
+      },
+      "safety_radius_m": 15.0,
+      "notes": "Sprężanie i osuszanie wodoru przed magazynem"
+    },
+    {
+      "id": "h2_storage_main",
+      "build_no": "7",
+      "name_pl": "Magazyn / bufor wodoru H2",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "cylinder",
+      "dimensions_m": {
+        "x_or_diameter": 4.5,
+        "height_y": 4.5,
+        "z_or_length": 14.0
+      },
+      "position_m": {
+        "x": 166.0,
+        "y": 2.25,
+        "z": 94.0
+      },
+      "safety_radius_m": 25.0,
+      "notes": "Zbiornik leżący Ø 4,5 m, dł. 14 m"
+    },
+    {
+      "id": "fuel_cell_chp",
+      "build_no": "11",
+      "name_pl": "Ogniwo paliwowe (CHP)",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 14.0,
+        "height_y": 5.5,
+        "z_or_length": 8.0
+      },
+      "position_m": {
+        "x": 132.0,
+        "y": 0.0,
+        "z": 118.0
+      },
+      "safety_radius_m": 12.0,
+      "notes": "Generacja energii elektrycznej + ciepła"
+    },
+    {
+      "id": "thermal_chiller_buffers",
+      "build_no": "12",
+      "name_pl": "Węzeł ciepła, chłodu i buforów",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 14.0,
+        "height_y": 6.0,
+        "z_or_length": 9.0
+      },
+      "position_m": {
+        "x": 154.0,
+        "y": 0.0,
+        "z": 118.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Chłodziarka absorpcyjna/sprężarkowa + bufory"
+    },
+    {
+      "id": "bess_inverter_hub",
+      "build_no": "13",
+      "name_pl": "Magazyn BESS i energoelektronika",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 12.0,
+        "height_y": 4.0,
+        "z_or_length": 8.0
+      },
+      "position_m": {
+        "x": 104.0,
+        "y": 0.0,
+        "z": 118.0
+      },
+      "safety_radius_m": 8.0,
+      "notes": "Bufor bateryjny + falowniki DC/AC i DC/DC"
+    },
+    {
+      "id": "grid_connection",
+      "build_no": "14",
+      "name_pl": "Punkt przyłączenia / eksport do sieci",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 10.0,
+        "height_y": 5.5,
+        "z_or_length": 8.0
+      },
+      "position_m": {
+        "x": 174.0,
+        "y": 0.0,
+        "z": 118.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Rozdzielnia SN/WN i dwukierunkowy pomiar"
+    },
+    {
+      "id": "h2_chiller_hrs",
+      "build_no": "8",
+      "name_pl": "Chłodziarka tankowania H2",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 8.0,
+        "height_y": 4.0,
+        "z_or_length": 6.0
+      },
+      "position_m": {
+        "x": 58.0,
+        "y": 0.0,
+        "z": 94.0
+      },
+      "safety_radius_m": 10.0,
+      "notes": "Schładzanie H2 przed dystrybutorem HRS"
+    },
+    {
+      "id": "hrs_buffer_high_p",
+      "build_no": "9",
+      "name_pl": "Magazyn wysokociśnieniowy HRS",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "shape_type": "cylinder",
+      "dimensions_m": {
+        "x_or_diameter": 2.6,
+        "height_y": 9.0,
+        "z_or_length": 2.6
+      },
+      "position_m": {
+        "x": 44.0,
+        "y": 0.0,
+        "z": 94.0
+      },
+      "safety_radius_m": 18.0,
+      "notes": "Bufor wysokociśnieniowy pionowy Ø 2,6×9 m"
+    },
+    {
+      "id": "hrs_dispenser",
+      "build_no": "10",
+      "name_pl": "Dystrybutor / wiata tankowania HRS",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 12.0,
+        "height_y": 5.0,
+        "z_or_length": 7.0
+      },
+      "position_m": {
+        "x": 42.0,
+        "y": 0.0,
+        "z": 112.0
+      },
+      "safety_radius_m": 15.0,
+      "notes": "Stanowisko przejazdowe tankowania aut"
+    },
+    {
+      "id": "factory_plant",
+      "build_no": "15",
+      "name_pl": "Fabryka (odbiorca główny)",
+      "zone": "Strefa B: Fabryka",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 55.0,
+        "height_y": 14.0,
+        "z_or_length": 36.0
+      },
+      "position_m": {
+        "x": 165.0,
+        "y": 0.0,
+        "z": 42.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Hala produkcyjna: odbiór prądu, ciepła, chłodu"
+    },
+    {
+      "id": "office_building",
+      "build_no": "16",
+      "name_pl": "Budynek biurowy",
+      "zone": "Strefa A: Biuro",
+      "shape_type": "box",
+      "dimensions_m": {
+        "x_or_diameter": 28.0,
+        "height_y": 10.5,
+        "z_or_length": 16.0
+      },
+      "position_m": {
+        "x": 45.0,
+        "y": 0.0,
+        "z": 32.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Biurowiec przy wjeździe: prąd, ciepło, chłód"
+    },
+    {
+      "id": "pipe_power",
+      "build_no": "M1",
+      "name_pl": "Magistrala elektryczna (SN/nn)",
+      "zone": "Magistrale Techniczne",
+      "shape_type": "pipe_corridor",
+      "dimensions_m": {
+        "x_or_diameter": 0.6,
+        "height_y": 3.5,
+        "z_or_length": 180.0
+      },
+      "position_m": {
+        "x": 120.0,
+        "y": 3.5,
+        "z": 105.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Trasa kablowa/szynoprzewód (dł. orient. 180 m)"
+    },
+    {
+      "id": "pipe_thermal",
+      "build_no": "M2",
+      "name_pl": "Sieć ciepła i chłodu",
+      "zone": "Magistrale Techniczne",
+      "shape_type": "pipe_corridor",
+      "dimensions_m": {
+        "x_or_diameter": 0.8,
+        "height_y": 3.5,
+        "z_or_length": 165.0
+      },
+      "position_m": {
+        "x": 125.0,
+        "y": 3.5,
+        "z": 78.0
+      },
+      "safety_radius_m": 0.0,
+      "notes": "Rurociągi zasilanie/powrót do fabryki i biura"
+    },
+    {
+      "id": "pipe_h2",
+      "build_no": "M3",
+      "name_pl": "Magistrala wodorowa H2",
+      "zone": "Magistrale Techniczne",
+      "shape_type": "pipe_corridor",
+      "dimensions_m": {
+        "x_or_diameter": 0.5,
+        "height_y": 4.0,
+        "z_or_length": 125.0
+      },
+      "position_m": {
+        "x": 105.0,
+        "y": 4.0,
+        "z": 98.0
+      },
+      "safety_radius_m": 8.0,
+      "notes": "Rurociąg H2: elektrolizer -> HRS / ogniwo"
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn_pwr_wind_bess",
+      "name_pl": "Przewód SN/nn: Turbina wiatrowa -> Węzeł BESS",
+      "medium": "power",
+      "from_id": "wind_turbine",
+      "to_id": "bess_inverter_hub",
+      "phase_task_id": "T52",
+      "points_m": [
+        {
+          "x": 205.0,
+          "y": 1.2,
+          "z": 142.0
+        },
+        {
+          "x": 104.0,
+          "y": 1.2,
+          "z": 142.0
+        },
+        {
+          "x": 104.0,
+          "y": 1.2,
+          "z": 118.0
+        }
+      ]
+    },
+    {
+      "id": "conn_pwr_pv_bess",
+      "name_pl": "Przewód DC/AC: Farma PV -> Węzeł BESS",
+      "medium": "power",
+      "from_id": "pv_field",
+      "to_id": "bess_inverter_hub",
+      "phase_task_id": "T52",
+      "points_m": [
+        {
+          "x": 90.0,
+          "y": 1.2,
+          "z": 142.0
+        },
+        {
+          "x": 104.0,
+          "y": 1.2,
+          "z": 142.0
+        },
+        {
+          "x": 104.0,
+          "y": 1.2,
+          "z": 118.0
+        }
+      ]
+    },
+    {
+      "id": "conn_pwr_bess_grid",
+      "name_pl": "Magistrala elektroenergetyczna: BESS <-> Przyłącze sieci",
+      "medium": "power",
+      "from_id": "bess_inverter_hub",
+      "to_id": "grid_connection",
+      "phase_task_id": "T52",
+      "points_m": [
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 174.0,
+          "y": 3.5,
+          "z": 118.0
+        }
+      ]
+    },
+    {
+      "id": "conn_pwr_bess_h2",
+      "name_pl": "Zasilanie elektryczne: Węzeł BESS -> Elektrolizer i Sprężarka",
+      "medium": "power",
+      "from_id": "bess_inverter_hub",
+      "to_id": "electrolyzer",
+      "phase_task_id": "T52",
+      "points_m": [
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 92.0
+        },
+        {
+          "x": 132.0,
+          "y": 3.5,
+          "z": 92.0
+        }
+      ]
+    },
+    {
+      "id": "conn_pwr_hub_factory",
+      "name_pl": "Magistrala zasilająca: Węzeł mocy -> Fabryka",
+      "medium": "power",
+      "from_id": "bess_inverter_hub",
+      "to_id": "factory_plant",
+      "phase_task_id": "T52",
+      "points_m": [
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 165.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 165.0,
+          "y": 3.5,
+          "z": 42.0
+        }
+      ]
+    },
+    {
+      "id": "conn_pwr_hub_office",
+      "name_pl": "Zasilanie elektryczne: Węzeł mocy -> Biuro",
+      "medium": "power",
+      "from_id": "bess_inverter_hub",
+      "to_id": "office_building",
+      "phase_task_id": "T52",
+      "points_m": [
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 104.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 45.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 45.0,
+          "y": 3.5,
+          "z": 32.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2o_well_suw",
+      "name_pl": "Rurociąg wody surowej: Studnia -> SUW",
+      "medium": "water",
+      "from_id": "water_well",
+      "to_id": "water_treatment",
+      "phase_task_id": "T25",
+      "points_m": [
+        {
+          "x": 95.0,
+          "y": 1.0,
+          "z": 92.0
+        },
+        {
+          "x": 112.0,
+          "y": 1.0,
+          "z": 92.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2o_suw_ely",
+      "name_pl": "Rurociąg wody zdemineralizowanej: SUW -> Elektrolizer H2",
+      "medium": "water",
+      "from_id": "water_treatment",
+      "to_id": "electrolyzer",
+      "phase_task_id": "T28",
+      "points_m": [
+        {
+          "x": 112.0,
+          "y": 1.2,
+          "z": 92.0
+        },
+        {
+          "x": 132.0,
+          "y": 1.2,
+          "z": 92.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2_ely_comp",
+      "name_pl": "Rurociąg H2 (LP): Elektrolizer -> Sprężarka i osuszanie",
+      "medium": "h2",
+      "from_id": "electrolyzer",
+      "to_id": "h2_compressor_dryer",
+      "phase_task_id": "T58",
+      "points_m": [
+        {
+          "x": 132.0,
+          "y": 3.8,
+          "z": 92.0
+        },
+        {
+          "x": 150.0,
+          "y": 3.8,
+          "z": 92.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2_comp_buf",
+      "name_pl": "Rurociąg H2 (MP/HP): Sprężarka -> Bufor główny H2",
+      "medium": "h2",
+      "from_id": "h2_compressor_dryer",
+      "to_id": "h2_storage_main",
+      "phase_task_id": "T58",
+      "points_m": [
+        {
+          "x": 150.0,
+          "y": 3.8,
+          "z": 92.0
+        },
+        {
+          "x": 166.0,
+          "y": 3.8,
+          "z": 94.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2_buf_chp",
+      "name_pl": "Rurociąg H2: Bufor główny H2 -> Ogniwo paliwowe CHP",
+      "medium": "h2",
+      "from_id": "h2_storage_main",
+      "to_id": "fuel_cell_chp",
+      "phase_task_id": "T58",
+      "points_m": [
+        {
+          "x": 166.0,
+          "y": 4.0,
+          "z": 94.0
+        },
+        {
+          "x": 166.0,
+          "y": 4.0,
+          "z": 106.0
+        },
+        {
+          "x": 132.0,
+          "y": 4.0,
+          "z": 106.0
+        },
+        {
+          "x": 132.0,
+          "y": 4.0,
+          "z": 118.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2_buf_hrs",
+      "name_pl": "Magistrala H2 do HRS: Bufor główny H2 -> Chłodziarka / Bufor HP HRS",
+      "medium": "h2",
+      "from_id": "h2_storage_main",
+      "to_id": "hrs_buffer_high_p",
+      "phase_task_id": "T58",
+      "points_m": [
+        {
+          "x": 166.0,
+          "y": 4.0,
+          "z": 94.0
+        },
+        {
+          "x": 166.0,
+          "y": 4.0,
+          "z": 105.0
+        },
+        {
+          "x": 58.0,
+          "y": 4.0,
+          "z": 105.0
+        },
+        {
+          "x": 58.0,
+          "y": 4.0,
+          "z": 94.0
+        },
+        {
+          "x": 44.0,
+          "y": 4.0,
+          "z": 94.0
+        }
+      ]
+    },
+    {
+      "id": "conn_h2_hrs_disp",
+      "name_pl": "Rurociąg H2 (700 bar + chłód): Bufor HP / Chłodziarka -> Dystrybutor HRS",
+      "medium": "h2",
+      "from_id": "hrs_buffer_high_p",
+      "to_id": "hrs_dispenser",
+      "phase_task_id": "T58",
+      "points_m": [
+        {
+          "x": 44.0,
+          "y": 2.5,
+          "z": 94.0
+        },
+        {
+          "x": 42.0,
+          "y": 2.5,
+          "z": 112.0
+        }
+      ]
+    },
+    {
+      "id": "conn_th_chp_buffers",
+      "name_pl": "Rurociąg ciepła/chłodu: Ogniwo CHP <-> Węzeł ciepła, chłodu i buforów",
+      "medium": "thermal",
+      "from_id": "fuel_cell_chp",
+      "to_id": "thermal_chiller_buffers",
+      "phase_task_id": "T55",
+      "points_m": [
+        {
+          "x": 132.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 154.0,
+          "y": 3.5,
+          "z": 118.0
+        }
+      ]
+    },
+    {
+      "id": "conn_th_buffers_factory",
+      "name_pl": "Magistrala ciepła i chłodu: Węzeł buforów -> Fabryka",
+      "medium": "thermal",
+      "from_id": "thermal_chiller_buffers",
+      "to_id": "factory_plant",
+      "phase_task_id": "T55",
+      "points_m": [
+        {
+          "x": 154.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 154.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 165.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 165.0,
+          "y": 3.5,
+          "z": 42.0
+        }
+      ]
+    },
+    {
+      "id": "conn_th_buffers_office",
+      "name_pl": "Magistrala ciepła i chłodu: Węzeł buforów -> Biuro",
+      "medium": "thermal",
+      "from_id": "thermal_chiller_buffers",
+      "to_id": "office_building",
+      "phase_task_id": "T55",
+      "points_m": [
+        {
+          "x": 154.0,
+          "y": 3.5,
+          "z": 118.0
+        },
+        {
+          "x": 154.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 45.0,
+          "y": 3.5,
+          "z": 75.0
+        },
+        {
+          "x": 45.0,
+          "y": 3.5,
+          "z": 32.0
+        }
+      ]
+    }
+  ],
+  "schedule_tasks": [
+    {
+      "id": "T01",
+      "zone": "Strefa F: Drogi i Zaplecze",
+      "object_ids": [
+        "site_roads_prep"
+      ],
+      "name_pl": "F1. Drogi dojazdowe, niwelacja, ogrodzenie i biuro budowy",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [],
+      "lag_days": 0,
+      "start_day": 0,
+      "end_day": 14,
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-15",
+      "color_hex": "#64748B",
+      "notes": "Start po przejęciu terenu; warunek startu pozostałych stref"
+    },
+    {
+      "id": "T02",
+      "zone": "Strefa F: Drogi i Zaplecze",
+      "object_ids": [
+        "site_lighting"
+      ],
+      "name_pl": "F2. Oświetlenie terenu i ciągów komunikacyjnych",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 24,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-25",
+      "color_hex": "#D97706",
+      "notes": "Po drogach (T01), bez kolizji z pozostałymi pracami"
+    },
+    {
+      "id": "T03",
+      "zone": "Strefa E: OZE",
+      "object_ids": [
+        "wind_turbine"
+      ],
+      "name_pl": "1. Turbina wiatrowa — budowlanka (fundament)",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 18,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 32,
+      "start_date": "2027-03-15",
+      "end_date": "2027-04-02",
+      "color_hex": "#94A3B8",
+      "notes": "Start po zakończeniu dróg (T01)"
+    },
+    {
+      "id": "T04",
+      "zone": "Strefa E: OZE",
+      "object_ids": [
+        "wind_turbine"
+      ],
+      "name_pl": "1. Turbina wiatrowa — technologia (maszt, gondola, wirnik)",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T03"
+      ],
+      "lag_days": 0,
+      "start_day": 32,
+      "end_day": 46,
+      "start_date": "2027-04-02",
+      "end_date": "2027-04-16",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T03"
+    },
+    {
+      "id": "T05",
+      "zone": "Strefa E: OZE",
+      "object_ids": [
+        "wind_turbine"
+      ],
+      "name_pl": "1. Turbina wiatrowa — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T04"
+      ],
+      "lag_days": 0,
+      "start_day": 46,
+      "end_day": 56,
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-26",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T04"
+    },
+    {
+      "id": "T06",
+      "zone": "Strefa E: OZE",
+      "object_ids": [
+        "pv_field"
+      ],
+      "name_pl": "2. Farma PV — budowlanka (konstrukcja wsporcza)",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 26,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-27",
+      "color_hex": "#94A3B8",
+      "notes": "Start równolegle po drogach (T01)"
+    },
+    {
+      "id": "T07",
+      "zone": "Strefa E: OZE",
+      "object_ids": [
+        "pv_field"
+      ],
+      "name_pl": "2. Farma PV — technologia (montaż modułów PV)",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T06"
+      ],
+      "lag_days": 0,
+      "start_day": 26,
+      "end_day": 40,
+      "start_date": "2027-03-27",
+      "end_date": "2027-04-10",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T06"
+    },
+    {
+      "id": "T08",
+      "zone": "Strefa E: OZE",
+      "object_ids": [
+        "pv_field"
+      ],
+      "name_pl": "2. Farma PV — elektryczne + sygnałowe (falowniki DC/AC)",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T07"
+      ],
+      "lag_days": 0,
+      "start_day": 40,
+      "end_day": 50,
+      "start_date": "2027-04-10",
+      "end_date": "2027-04-20",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T07"
+    },
+    {
+      "id": "T09",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "hrs_dispenser"
+      ],
+      "name_pl": "10. Dystrybutor HRS — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 24,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-25",
+      "color_hex": "#94A3B8",
+      "notes": "Pierwszy obiekt w Strefie D po drogach (T01)"
+    },
+    {
+      "id": "T10",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "hrs_dispenser"
+      ],
+      "name_pl": "10. Dystrybutor HRS — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T09"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 34,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-04",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T09"
+    },
+    {
+      "id": "T11",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "hrs_dispenser"
+      ],
+      "name_pl": "10. Dystrybutor HRS — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T10"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 42,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-12",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T10"
+    },
+    {
+      "id": "T12",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "hrs_buffer_high_p"
+      ],
+      "name_pl": "9. Magazyn wysokociśnieniowy HRS — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T09"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 34,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-04",
+      "color_hex": "#94A3B8",
+      "notes": "Równocześnie z bud. 8 po budowlance bud. 10 (T09)"
+    },
+    {
+      "id": "T13",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "hrs_buffer_high_p"
+      ],
+      "name_pl": "9. Magazyn wysokociśnieniowy HRS — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T12"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 46,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-16",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T12"
+    },
+    {
+      "id": "T14",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "hrs_buffer_high_p"
+      ],
+      "name_pl": "9. Magazyn wysokociśnieniowy HRS — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 7,
+      "predecessor_ids": [
+        "T13"
+      ],
+      "lag_days": 0,
+      "start_day": 46,
+      "end_day": 53,
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-23",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T13"
+    },
+    {
+      "id": "T15",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "h2_chiller_hrs"
+      ],
+      "name_pl": "8. Chłodziarka tankowania H2 — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T09"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 32,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-02",
+      "color_hex": "#94A3B8",
+      "notes": "Równocześnie z bud. 9 po budowlance bud. 10 (T09)"
+    },
+    {
+      "id": "T16",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "h2_chiller_hrs"
+      ],
+      "name_pl": "8. Chłodziarka tankowania H2 — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T15"
+      ],
+      "lag_days": 0,
+      "start_day": 32,
+      "end_day": 42,
+      "start_date": "2027-04-02",
+      "end_date": "2027-04-12",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T15"
+    },
+    {
+      "id": "T17",
+      "zone": "Strefa D: Stacja Tankowania HRS",
+      "object_ids": [
+        "h2_chiller_hrs"
+      ],
+      "name_pl": "8. Chłodziarka tankowania H2 — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 7,
+      "predecessor_ids": [
+        "T16"
+      ],
+      "lag_days": 0,
+      "start_day": 42,
+      "end_day": 49,
+      "start_date": "2027-04-12",
+      "end_date": "2027-04-19",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T16"
+    },
+    {
+      "id": "T18",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "water_well"
+      ],
+      "name_pl": "3. Studnia głębinowa — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 24,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-25",
+      "color_hex": "#94A3B8",
+      "notes": "Start Strefy C po drogach (T01)"
+    },
+    {
+      "id": "T19",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "water_well"
+      ],
+      "name_pl": "3. Studnia głębinowa — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T18"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 32,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-02",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T18"
+    },
+    {
+      "id": "T20",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "water_well"
+      ],
+      "name_pl": "3. Studnia głębinowa — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 6,
+      "predecessor_ids": [
+        "T19"
+      ],
+      "lag_days": 0,
+      "start_day": 32,
+      "end_day": 38,
+      "start_date": "2027-04-02",
+      "end_date": "2027-04-08",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T19"
+    },
+    {
+      "id": "T21",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "bess_inverter_hub"
+      ],
+      "name_pl": "13. BESS i energoelektronika — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 24,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-25",
+      "color_hex": "#94A3B8",
+      "notes": "Startuje razem z bud. 3 (Studnią) po T01"
+    },
+    {
+      "id": "T22",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "bess_inverter_hub"
+      ],
+      "name_pl": "13. BESS i energoelektronika — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T21"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 36,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-06",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T21"
+    },
+    {
+      "id": "T23",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "bess_inverter_hub"
+      ],
+      "name_pl": "13. BESS i energoelektronika — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T22"
+      ],
+      "lag_days": 0,
+      "start_day": 36,
+      "end_day": 46,
+      "start_date": "2027-04-06",
+      "end_date": "2027-04-16",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T22"
+    },
+    {
+      "id": "T24",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "water_treatment"
+      ],
+      "name_pl": "4. Stacja uzdatniania wody (SUW) — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T18"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 34,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-04",
+      "color_hex": "#94A3B8",
+      "notes": "Po budowlance bud. 3 (T18)"
+    },
+    {
+      "id": "T25",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "water_treatment"
+      ],
+      "name_pl": "4. Stacja uzdatniania wody (SUW) — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T24"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 46,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-16",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T24"
+    },
+    {
+      "id": "T26",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "water_treatment"
+      ],
+      "name_pl": "4. Stacja uzdatniania wody (SUW) — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T25"
+      ],
+      "lag_days": 0,
+      "start_day": 46,
+      "end_day": 54,
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-24",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T25"
+    },
+    {
+      "id": "T27",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "electrolyzer"
+      ],
+      "name_pl": "5. Elektrolizer H2 — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T24"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 46,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-16",
+      "color_hex": "#94A3B8",
+      "notes": "Kolejno po budowlance SUW (T24)"
+    },
+    {
+      "id": "T28",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "electrolyzer"
+      ],
+      "name_pl": "5. Elektrolizer H2 — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 16,
+      "predecessor_ids": [
+        "T27"
+      ],
+      "lag_days": 0,
+      "start_day": 46,
+      "end_day": 62,
+      "start_date": "2027-04-16",
+      "end_date": "2027-05-02",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T27"
+    },
+    {
+      "id": "T29",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "electrolyzer"
+      ],
+      "name_pl": "5. Elektrolizer H2 — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T28"
+      ],
+      "lag_days": 0,
+      "start_day": 62,
+      "end_day": 72,
+      "start_date": "2027-05-02",
+      "end_date": "2027-05-12",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T28"
+    },
+    {
+      "id": "T30",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "h2_compressor_dryer"
+      ],
+      "name_pl": "6. Sprężarka i osuszanie H2 — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T27"
+      ],
+      "lag_days": 0,
+      "start_day": 46,
+      "end_day": 56,
+      "start_date": "2027-04-16",
+      "end_date": "2027-04-26",
+      "color_hex": "#94A3B8",
+      "notes": "Kolejno po budowlance elektrolizera (T27)"
+    },
+    {
+      "id": "T31",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "h2_compressor_dryer"
+      ],
+      "name_pl": "6. Sprężarka i osuszanie H2 — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T30"
+      ],
+      "lag_days": 0,
+      "start_day": 56,
+      "end_day": 70,
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-10",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T30"
+    },
+    {
+      "id": "T32",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "h2_compressor_dryer"
+      ],
+      "name_pl": "6. Sprężarka i osuszanie H2 — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T31"
+      ],
+      "lag_days": 0,
+      "start_day": 70,
+      "end_day": 78,
+      "start_date": "2027-05-10",
+      "end_date": "2027-05-18",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T31"
+    },
+    {
+      "id": "T33",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "h2_storage_main"
+      ],
+      "name_pl": "7. Magazyn / bufor wodoru H2 — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T30"
+      ],
+      "lag_days": 0,
+      "start_day": 56,
+      "end_day": 66,
+      "start_date": "2027-04-26",
+      "end_date": "2027-05-06",
+      "color_hex": "#94A3B8",
+      "notes": "Kolejno po budowlance sprężarki (T30)"
+    },
+    {
+      "id": "T34",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "h2_storage_main"
+      ],
+      "name_pl": "7. Magazyn / bufor wodoru H2 — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T33"
+      ],
+      "lag_days": 0,
+      "start_day": 66,
+      "end_day": 78,
+      "start_date": "2027-05-06",
+      "end_date": "2027-05-18",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T33"
+    },
+    {
+      "id": "T35",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "h2_storage_main"
+      ],
+      "name_pl": "7. Magazyn / bufor wodoru H2 — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 6,
+      "predecessor_ids": [
+        "T34"
+      ],
+      "lag_days": 0,
+      "start_day": 78,
+      "end_day": 84,
+      "start_date": "2027-05-18",
+      "end_date": "2027-05-24",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T34"
+    },
+    {
+      "id": "T36",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "fuel_cell_chp"
+      ],
+      "name_pl": "11. Ogniwo paliwowe (CHP) — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T21"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 34,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-04",
+      "color_hex": "#94A3B8",
+      "notes": "Po budowlance bud. 13 BESS (T21)"
+    },
+    {
+      "id": "T37",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "fuel_cell_chp"
+      ],
+      "name_pl": "11. Ogniwo paliwowe (CHP) — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T36"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 48,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-18",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T36"
+    },
+    {
+      "id": "T38",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "fuel_cell_chp"
+      ],
+      "name_pl": "11. Ogniwo paliwowe (CHP) — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 9,
+      "predecessor_ids": [
+        "T37"
+      ],
+      "lag_days": 0,
+      "start_day": 48,
+      "end_day": 57,
+      "start_date": "2027-04-18",
+      "end_date": "2027-04-27",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T37"
+    },
+    {
+      "id": "T39",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "thermal_chiller_buffers"
+      ],
+      "name_pl": "12. Węzeł ciepła, chłodu i buforów — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T36"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 44,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-14",
+      "color_hex": "#94A3B8",
+      "notes": "Po budowlance bud. 11 (T36)"
+    },
+    {
+      "id": "T40",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "thermal_chiller_buffers"
+      ],
+      "name_pl": "12. Węzeł ciepła, chłodu i buforów — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T39"
+      ],
+      "lag_days": 0,
+      "start_day": 44,
+      "end_day": 58,
+      "start_date": "2027-04-14",
+      "end_date": "2027-04-28",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T39"
+    },
+    {
+      "id": "T41",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "thermal_chiller_buffers"
+      ],
+      "name_pl": "12. Węzeł ciepła, chłodu i buforów — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T40"
+      ],
+      "lag_days": 0,
+      "start_day": 58,
+      "end_day": 66,
+      "start_date": "2027-04-28",
+      "end_date": "2027-05-06",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T40"
+    },
+    {
+      "id": "T42",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "grid_connection"
+      ],
+      "name_pl": "14. Punkt przyłączenia / eksport do sieci — budowlanka",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T39"
+      ],
+      "lag_days": 0,
+      "start_day": 44,
+      "end_day": 54,
+      "start_date": "2027-04-14",
+      "end_date": "2027-04-24",
+      "color_hex": "#94A3B8",
+      "notes": "Po budowlance bud. 12 (T39)"
+    },
+    {
+      "id": "T43",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "grid_connection"
+      ],
+      "name_pl": "14. Punkt przyłączenia / eksport do sieci — technologia",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T42"
+      ],
+      "lag_days": 0,
+      "start_day": 54,
+      "end_day": 66,
+      "start_date": "2027-04-24",
+      "end_date": "2027-05-06",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T42"
+    },
+    {
+      "id": "T44",
+      "zone": "Strefa C: Wyspa H2 i Sieć",
+      "object_ids": [
+        "grid_connection"
+      ],
+      "name_pl": "14. Punkt przyłączenia / eksport do sieci — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T43"
+      ],
+      "lag_days": 0,
+      "start_day": 66,
+      "end_day": 76,
+      "start_date": "2027-05-06",
+      "end_date": "2027-05-16",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T43"
+    },
+    {
+      "id": "T45",
+      "zone": "Strefa B: Fabryka",
+      "object_ids": [
+        "factory_plant"
+      ],
+      "name_pl": "15. Fabryka — budowlanka (konstrukcja hali i posadzki)",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 35,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 49,
+      "start_date": "2027-03-15",
+      "end_date": "2027-04-19",
+      "color_hex": "#94A3B8",
+      "notes": "Start po drogach (T01)"
+    },
+    {
+      "id": "T46",
+      "zone": "Strefa B: Fabryka",
+      "object_ids": [
+        "factory_plant"
+      ],
+      "name_pl": "15. Fabryka — technologia (linie i instalacje technologiczne)",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 25,
+      "predecessor_ids": [
+        "T45"
+      ],
+      "lag_days": 0,
+      "start_day": 49,
+      "end_day": 74,
+      "start_date": "2027-04-19",
+      "end_date": "2027-05-14",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T45"
+    },
+    {
+      "id": "T47",
+      "zone": "Strefa B: Fabryka",
+      "object_ids": [
+        "factory_plant"
+      ],
+      "name_pl": "15. Fabryka — elektryczne + sygnałowe",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 15,
+      "predecessor_ids": [
+        "T46"
+      ],
+      "lag_days": 0,
+      "start_day": 74,
+      "end_day": 89,
+      "start_date": "2027-05-14",
+      "end_date": "2027-05-29",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T46"
+    },
+    {
+      "id": "T48",
+      "zone": "Strefa A: Biuro",
+      "object_ids": [
+        "office_building"
+      ],
+      "name_pl": "16. Budynek biurowy — budowlanka (stan surowy i wykończenie)",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 24,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 38,
+      "start_date": "2027-03-15",
+      "end_date": "2027-04-08",
+      "color_hex": "#94A3B8",
+      "notes": "Start po drogach (T01)"
+    },
+    {
+      "id": "T49",
+      "zone": "Strefa A: Biuro",
+      "object_ids": [
+        "office_building"
+      ],
+      "name_pl": "16. Budynek biurowy — technologia (instalacje HVAC i sanitarne)",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T48"
+      ],
+      "lag_days": 0,
+      "start_day": 38,
+      "end_day": 52,
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-22",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T48"
+    },
+    {
+      "id": "T50",
+      "zone": "Strefa A: Biuro",
+      "object_ids": [
+        "office_building"
+      ],
+      "name_pl": "16. Budynek biurowy — elektryczne + sygnałowe (BMS, zasilanie)",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T49"
+      ],
+      "lag_days": 0,
+      "start_day": 52,
+      "end_day": 62,
+      "start_date": "2027-04-22",
+      "end_date": "2027-05-02",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T49"
+    },
+    {
+      "id": "T51",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_power"
+      ],
+      "name_pl": "M1. Magistrala elektryczna — prace ziemne/estakady",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 24,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-25",
+      "color_hex": "#94A3B8",
+      "notes": "Start po drogach (T01)"
+    },
+    {
+      "id": "T52",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_power"
+      ],
+      "name_pl": "M1. Magistrala elektryczna — montaż tras i kabli",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T51"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 36,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-06",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T51"
+    },
+    {
+      "id": "T53",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_power"
+      ],
+      "name_pl": "M1. Magistrala elektryczna — mufy, pomiary i sygnały",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T52"
+      ],
+      "lag_days": 0,
+      "start_day": 36,
+      "end_day": 44,
+      "start_date": "2027-04-06",
+      "end_date": "2027-04-14",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T52"
+    },
+    {
+      "id": "T54",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_thermal"
+      ],
+      "name_pl": "M2. Sieć ciepła i chłodu — prace ziemne/podpory",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 24,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-25",
+      "color_hex": "#94A3B8",
+      "notes": "Start po drogach (T01)"
+    },
+    {
+      "id": "T55",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_thermal"
+      ],
+      "name_pl": "M2. Sieć ciepła i chłodu — rurociągi preizolowane",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T54"
+      ],
+      "lag_days": 0,
+      "start_day": 24,
+      "end_day": 38,
+      "start_date": "2027-03-25",
+      "end_date": "2027-04-08",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T54"
+    },
+    {
+      "id": "T56",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_thermal"
+      ],
+      "name_pl": "M2. Sieć ciepła i chłodu — armatura i czujniki",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 6,
+      "predecessor_ids": [
+        "T55"
+      ],
+      "lag_days": 0,
+      "start_day": 38,
+      "end_day": 44,
+      "start_date": "2027-04-08",
+      "end_date": "2027-04-14",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T55"
+    },
+    {
+      "id": "T57",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_h2"
+      ],
+      "name_pl": "M3. Magistrala wodorowa H2 — estakady/fundamenty",
+      "phase": "Budowlanka",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T01"
+      ],
+      "lag_days": 0,
+      "start_day": 14,
+      "end_day": 22,
+      "start_date": "2027-03-15",
+      "end_date": "2027-03-23",
+      "color_hex": "#94A3B8",
+      "notes": "Start po drogach (T01)"
+    },
+    {
+      "id": "T58",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_h2"
+      ],
+      "name_pl": "M3. Magistrala wodorowa H2 — rurociągi H2 wysokociśn.",
+      "phase": "Technologia",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T57"
+      ],
+      "lag_days": 0,
+      "start_day": 22,
+      "end_day": 34,
+      "start_date": "2027-03-23",
+      "end_date": "2027-04-04",
+      "color_hex": "#0284C7",
+      "notes": "Relacja ZA po T57"
+    },
+    {
+      "id": "T59",
+      "zone": "Magistrale Techniczne",
+      "object_ids": [
+        "pipe_h2"
+      ],
+      "name_pl": "M3. Magistrala wodorowa H2 — detekcja i zawory bezpieczeństwa",
+      "phase": "Elektryczne + Sygnałowe",
+      "relation_type": "ZA",
+      "duration_days": 6,
+      "predecessor_ids": [
+        "T58"
+      ],
+      "lag_days": 0,
+      "start_day": 34,
+      "end_day": 40,
+      "start_date": "2027-04-04",
+      "end_date": "2027-04-10",
+      "color_hex": "#D97706",
+      "notes": "Relacja ZA po T58"
+    },
+    {
+      "id": "T60",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "water_well",
+        "water_treatment"
+      ],
+      "name_pl": "RNZ-1: Tor wody surowej i uzdatniania (bud. 3 + 4)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 7,
+      "predecessor_ids": [
+        "T20",
+        "T26"
+      ],
+      "lag_days": 0,
+      "start_day": 54,
+      "end_day": 61,
+      "start_date": "2027-04-24",
+      "end_date": "2027-05-01",
+      "color_hex": "#0D9488",
+      "notes": "Po zakończeniu elektryki studni (T20) i SUW (T26)"
+    },
+    {
+      "id": "T61",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "bess_inverter_hub",
+        "grid_connection"
+      ],
+      "name_pl": "RNZ-2: Gospodarka elektryczna, BESS i przyłącze (bud. 13 + 14)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 10,
+      "predecessor_ids": [
+        "T23",
+        "T44",
+        "T53"
+      ],
+      "lag_days": 0,
+      "start_day": 76,
+      "end_day": 86,
+      "start_date": "2027-05-16",
+      "end_date": "2027-05-26",
+      "color_hex": "#0D9488",
+      "notes": "Po elektryce BESS (T23), przyłącza (T44) i magistrali el. (T53)"
+    },
+    {
+      "id": "T62",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "wind_turbine",
+        "pv_field"
+      ],
+      "name_pl": "RNZ-3: Źródła OZE — Turbina i Farma PV (bud. 1 + 2)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 8,
+      "predecessor_ids": [
+        "T05",
+        "T08",
+        "T61"
+      ],
+      "lag_days": 0,
+      "start_day": 86,
+      "end_day": 94,
+      "start_date": "2027-05-26",
+      "end_date": "2027-06-03",
+      "color_hex": "#0D9488",
+      "notes": "Po elektryce OZE (T05, T08) oraz RNZ-2 sieci/BESS (T61)"
+    },
+    {
+      "id": "T63",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "electrolyzer",
+        "h2_compressor_dryer",
+        "h2_storage_main"
+      ],
+      "name_pl": "RNZ-4: Tor produkcji i magazynowania H2 (bud. 5 + 6 + 7)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 18,
+      "predecessor_ids": [
+        "T29",
+        "T32",
+        "T35",
+        "T60"
+      ],
+      "lag_days": 0,
+      "start_day": 84,
+      "end_day": 102,
+      "start_date": "2027-05-24",
+      "end_date": "2027-06-11",
+      "color_hex": "#0D9488",
+      "notes": "Po elektryce bud. 5, 6, 7 oraz RNZ-1 wody (T60)"
+    },
+    {
+      "id": "T64",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "hrs_dispenser",
+        "hrs_buffer_high_p",
+        "h2_chiller_hrs"
+      ],
+      "name_pl": "RNZ-5: Stacja tankowania wodoru HRS (bud. 8 + 9 + 10)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 12,
+      "predecessor_ids": [
+        "T11",
+        "T14",
+        "T17",
+        "T59",
+        "T63"
+      ],
+      "lag_days": 0,
+      "start_day": 102,
+      "end_day": 114,
+      "start_date": "2027-06-11",
+      "end_date": "2027-06-23",
+      "color_hex": "#0D9488",
+      "notes": "Po elektryce HRS, magistrali H2 (T59) i RNZ-4 toru H2 (T63)"
+    },
+    {
+      "id": "T65",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "fuel_cell_chp",
+        "thermal_chiller_buffers"
+      ],
+      "name_pl": "RNZ-6: Ogniwo paliwowe CHP i węzeł ciepła/chłodu (bud. 11 + 12)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 14,
+      "predecessor_ids": [
+        "T38",
+        "T41",
+        "T56",
+        "T60"
+      ],
+      "lag_days": 0,
+      "start_day": 66,
+      "end_day": 80,
+      "start_date": "2027-05-06",
+      "end_date": "2027-05-20",
+      "color_hex": "#0D9488",
+      "notes": "Po elektryce bud. 11 i 12, sieci cieplnej (T56) i RNZ-1 wody (T60)"
+    },
+    {
+      "id": "T66",
+      "zone": "Rozruchy na zimno",
+      "object_ids": [
+        "factory_plant",
+        "office_building"
+      ],
+      "name_pl": "RNZ-7: Odbiorniki końcowe i integracja sieci (Fabryka + Biuro)",
+      "phase": "Rozruch na zimno",
+      "relation_type": "ZA",
+      "duration_days": 21,
+      "predecessor_ids": [
+        "T47",
+        "T50",
+        "T61",
+        "T65"
+      ],
+      "lag_days": 0,
+      "start_day": 89,
+      "end_day": 110,
+      "start_date": "2027-05-29",
+      "end_date": "2027-06-19",
+      "color_hex": "#0D9488",
+      "notes": "Po elektryce Fabryki (T47), Biura (T50) oraz RNZ-2 (T61) i RNZ-6 (T65)"
+    },
+    {
+      "id": "T67",
+      "zone": "Rozruch na gorąco",
+      "object_ids": [
+        "ALL_SYSTEM"
+      ],
+      "name_pl": "RZG: Rozruch na gorąco całej wyspy energetycznej i ruch próbny",
+      "phase": "Rozruch na gorąco",
+      "relation_type": "ZA",
+      "duration_days": 30,
+      "predecessor_ids": [
+        "T62",
+        "T63",
+        "T64",
+        "T65",
+        "T66"
+      ],
+      "lag_days": 0,
+      "start_day": 114,
+      "end_day": 144,
+      "start_date": "2027-06-23",
+      "end_date": "2027-07-23",
+      "color_hex": "#DC2626",
+      "notes": "Po zakończeniu wszystkich rozruchów na zimno (T60–T66)"
+    },
+    {
+      "id": "T68",
+      "zone": "Odbiór końcowy",
+      "object_ids": [
+        "HANDOVER"
+      ],
+      "name_pl": "Zakończenie budowy i przekazanie inwestycji Inwestorowi",
+      "phase": "Odbiór i przekazanie",
+      "relation_type": "ZA",
+      "duration_days": 5,
+      "predecessor_ids": [
+        "T67",
+        "T02"
+      ],
+      "lag_days": 0,
+      "start_day": 144,
+      "end_day": 149,
+      "start_date": "2027-07-23",
+      "end_date": "2027-07-28",
+      "color_hex": "#16A34A",
+      "notes": "Po zakończeniu rozruchu na gorąco (T67) i oświetlenia terenu (T02)"
+    }
+  ],
+  "scenarios": {
+    "scen1_oze_surplus": {
+      "name_pl": "Scenariusz 1: Nadwyżka OZE",
+      "description_pl": "Wysoka generacja z wiatru i PV, ładowanie BESS i produkcja/magazynowanie wodoru, eksport nadwyżki energii do sieci."
+    },
+    "scen2_factory_peak": {
+      "name_pl": "Scenariusz 2: Szczyt fabryki i HRS",
+      "description_pl": "Wzmożone zapotrzebowanie mocy, ciepła i chłodu w fabryce oraz intensywne tankowanie w HRS — wsparcie z BESS, ogniwa CHP i sieci."
+    },
+    "scen3_island_mode": {
+      "name_pl": "Scenariusz 3: Praca wyspowa",
+      "description_pl": "Bilansowanie wewnętrzne wyspy (OZE + BESS + ogniwo paliwowe CHP + wodór + bufor ciepła/chłodu) przy zerowej wymianie z siecią."
+    }
+  },
+  "operating_state": [
+    {
+      "object_id": "site_lighting",
+      "name_pl": "Oświetlenie terenu (Strefa F)",
+      "role_pl": "Odbiorca pomocniczy (noc/zmierzch)",
+      "unit": "MW",
+      "values": {
+        "scen1_oze_surplus": 0.02,
+        "scen2_factory_peak": 0.04,
+        "scen3_island_mode": 0.03
+      },
+      "animation_hint": "Świecenie opraw wzdłuż dróg i stref",
+      "linked_targets": [
+        "bess_inverter_hub"
+      ]
+    },
+    {
+      "object_id": "wind_turbine",
+      "name_pl": "Turbina wiatrowa",
+      "role_pl": "Źródło OZE",
+      "unit": "MW",
+      "values": {
+        "scen1_oze_surplus": 2.4,
+        "scen2_factory_peak": 0.8,
+        "scen3_island_mode": 1.5
+      },
+      "animation_hint": "Obrót wirnika (prędkość ~ moc)",
+      "linked_targets": [
+        "bess_inverter_hub"
+      ]
+    },
+    {
+      "object_id": "pv_field",
+      "name_pl": "Farma fotowoltaiczna",
+      "role_pl": "Źródło OZE",
+      "unit": "MW",
+      "values": {
+        "scen1_oze_surplus": 3.2,
+        "scen2_factory_peak": 1.1,
+        "scen3_island_mode": 1.8
+      },
+      "animation_hint": "Poświata paneli / przepływ DC",
+      "linked_targets": [
+        "bess_inverter_hub"
+      ]
+    },
+    {
+      "object_id": "water_well",
+      "name_pl": "Studnia głębinowa",
+      "role_pl": "Zasilanie wodą",
+      "unit": "m3/h",
+      "values": {
+        "scen1_oze_surplus": 12.0,
+        "scen2_factory_peak": 4.0,
+        "scen3_island_mode": 8.0
+      },
+      "animation_hint": "Pulsowanie przepływu wody",
+      "linked_targets": [
+        "water_treatment"
+      ]
+    },
+    {
+      "object_id": "water_treatment",
+      "name_pl": "Stacja uzdatniania wody (SUW)",
+      "role_pl": "Przygotowanie wody",
+      "unit": "m3/h",
+      "values": {
+        "scen1_oze_surplus": 10.5,
+        "scen2_factory_peak": 3.5,
+        "scen3_island_mode": 7.0
+      },
+      "animation_hint": "Praca pomp / przepływ do H2",
+      "linked_targets": [
+        "electrolyzer"
+      ]
+    },
+    {
+      "object_id": "electrolyzer",
+      "name_pl": "Elektrolizer H2",
+      "role_pl": "Produkcja H2 + ciepło",
+      "unit": "kg H2/h",
+      "values": {
+        "scen1_oze_surplus": 65.0,
+        "scen2_factory_peak": 15.0,
+        "scen3_island_mode": 40.0
+      },
+      "animation_hint": "Generacja H2 + strumień ciepła",
+      "linked_targets": [
+        "h2_compressor_dryer"
+      ]
+    },
+    {
+      "object_id": "h2_compressor_dryer",
+      "name_pl": "Sprężarka i osuszanie H2",
+      "role_pl": "Kondycjonowanie H2",
+      "unit": "kg H2/h",
+      "values": {
+        "scen1_oze_surplus": 65.0,
+        "scen2_factory_peak": 25.0,
+        "scen3_island_mode": 40.0
+      },
+      "animation_hint": "Pulsowanie wysokiego ciśnienia",
+      "linked_targets": [
+        "h2_storage_main"
+      ]
+    },
+    {
+      "object_id": "h2_storage_main",
+      "name_pl": "Magazyn / bufor wodoru H2",
+      "role_pl": "Akumulator chemiczny",
+      "unit": "% napełnienia",
+      "values": {
+        "scen1_oze_surplus": 88.0,
+        "scen2_factory_peak": 52.0,
+        "scen3_island_mode": 68.0
+      },
+      "animation_hint": "Poziom wypełnienia zbiornika",
+      "linked_targets": [
+        "fuel_cell_chp",
+        "hrs_buffer_high_p"
+      ]
+    },
+    {
+      "object_id": "h2_chiller_hrs",
+      "name_pl": "Chłodziarka tankowania H2",
+      "role_pl": "Chłodzenie gazu HRS",
+      "unit": "kW chłodu",
+      "values": {
+        "scen1_oze_surplus": 45.0,
+        "scen2_factory_peak": 110.0,
+        "scen3_island_mode": 60.0
+      },
+      "animation_hint": "Obieg chłodniczy (-40°C)",
+      "linked_targets": [
+        "hrs_dispenser"
+      ]
+    },
+    {
+      "object_id": "hrs_buffer_high_p",
+      "name_pl": "Magazyn wysokociśnieniowy HRS",
+      "role_pl": "Bufor 700 bar",
+      "unit": "% napełnienia",
+      "values": {
+        "scen1_oze_surplus": 92.0,
+        "scen2_factory_peak": 74.0,
+        "scen3_island_mode": 80.0
+      },
+      "animation_hint": "Wskaźnik ciśnienia kaskady",
+      "linked_targets": [
+        "hrs_dispenser"
+      ]
+    },
+    {
+      "object_id": "hrs_dispenser",
+      "name_pl": "Dystrybutor tankowania aut HRS",
+      "role_pl": "Odbiór H2 (flota/auta)",
+      "unit": "kg H2/h",
+      "values": {
+        "scen1_oze_surplus": 18.0,
+        "scen2_factory_peak": 42.0,
+        "scen3_island_mode": 22.0
+      },
+      "animation_hint": "Sygnalizacja tankowania pojazdu",
+      "linked_targets": [
+        "Pojazdy / Flota"
+      ]
+    },
+    {
+      "object_id": "fuel_cell_chp",
+      "name_pl": "Ogniwo paliwowe (CHP)",
+      "role_pl": "Generacja prąd + ciepło",
+      "unit": "MW el.",
+      "values": {
+        "scen1_oze_surplus": 0.0,
+        "scen2_factory_peak": 1.8,
+        "scen3_island_mode": 1.4
+      },
+      "animation_hint": "Praca ogniwa + oddawanie ciepła",
+      "linked_targets": [
+        "factory_plant",
+        "thermal_chiller_buffers"
+      ]
+    },
+    {
+      "object_id": "thermal_chiller_buffers",
+      "name_pl": "Węzeł ciepła, chłodu i buforów",
+      "role_pl": "Konwersja i magazyn cieplny",
+      "unit": "MW th/chł.",
+      "values": {
+        "scen1_oze_surplus": 1.2,
+        "scen2_factory_peak": 2.4,
+        "scen3_island_mode": 1.6
+      },
+      "animation_hint": "Dwa obiegi: grzanie i woda lodowa",
+      "linked_targets": [
+        "factory_plant",
+        "office_building"
+      ]
+    },
+    {
+      "object_id": "bess_inverter_hub",
+      "name_pl": "Magazyn BESS i energoelektronika",
+      "role_pl": "Bufor dynamiczny",
+      "unit": "% SoC",
+      "values": {
+        "scen1_oze_surplus": 85.0,
+        "scen2_factory_peak": 40.0,
+        "scen3_island_mode": 62.0
+      },
+      "animation_hint": "Bilansowanie szybkich wahań OZE",
+      "linked_targets": [
+        "pipe_power"
+      ]
+    },
+    {
+      "object_id": "grid_connection",
+      "name_pl": "Punkt przyłączenia / sieć KSE",
+      "role_pl": "Wymiana dwukierunkowa",
+      "unit": "MW (+pobór/-eksport)",
+      "values": {
+        "scen1_oze_surplus": -1.4,
+        "scen2_factory_peak": 0.9,
+        "scen3_island_mode": 0.0
+      },
+      "animation_hint": "Kierunek strzałek mocy na linii",
+      "linked_targets": [
+        "Krajowy System Elektroenergetyczny"
+      ]
+    },
+    {
+      "object_id": "factory_plant",
+      "name_pl": "Fabryka",
+      "role_pl": "Odbiorca przemysłowy",
+      "unit": "MW (suma mediów)",
+      "values": {
+        "scen1_oze_surplus": 2.1,
+        "scen2_factory_peak": 3.6,
+        "scen3_island_mode": 2.5
+      },
+      "animation_hint": "Obciążenie linii produkcyjnych",
+      "linked_targets": [
+        "Odbiorca końcowy"
+      ]
+    },
+    {
+      "object_id": "office_building",
+      "name_pl": "Budynek biurowy",
+      "role_pl": "Odbiorca bytowy/HVAC",
+      "unit": "MW (suma mediów)",
+      "values": {
+        "scen1_oze_surplus": 0.25,
+        "scen2_factory_peak": 0.35,
+        "scen3_island_mode": 0.22
+      },
+      "animation_hint": "Praca HVAC + zasilanie biura",
+      "linked_targets": [
+        "Odbiorca końcowy"
+      ]
+    }
+  ]
+}

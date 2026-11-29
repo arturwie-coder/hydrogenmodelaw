@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #0b111a;
+    color: #e6edf5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek range slider */
+input[type="range"].bim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: #233044;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].bim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #f59e0b;
+  border: 2px solid #0f172a;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"].bim-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #fbbf24;
+}
+
+/* Subtle engineering scrollbars */
+.bim-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.bim-scroll::-webkit-scrollbar-track {
+  background: #0f1722;
+}
+.bim-scroll::-webkit-scrollbar-thumb {
+  background: #2b3b52;
+  border-radius: 3px;
+}
+.bim-scroll::-webkit-scrollbar-thumb:hover {
+  background: #3d5270;
+}
+
+@keyframes purpleBarPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 6px rgba(168, 85, 247, 0.55);
+  }
+  50% {
+    opacity: 0.62;
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.95);
+  }
+}
+
+.progress-purple-pulse {
+  animation: purpleBarPulse 1.4s ease-in-out infinite;
+}
+
