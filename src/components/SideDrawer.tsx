@@ -24,6 +24,16 @@ import {
   getPipe4DStatus,
 } from '../engine/scheduler';
 import { normalizeProjectJson } from '../engine/projectNormalizer';
+import {
+  Lang,
+  tr,
+  translateMediaShort,
+  translateNetworkName,
+  translateObjectCategory,
+  translateObjectName,
+  translatePhase,
+  translateScenarioName,
+} from '../i18n/translations';
 
 const PHASE_PROGRESS_UI: {
   phase: ConstructionPhase;
@@ -47,6 +57,7 @@ const PHASE_PROGRESS_UI: {
 export type DrawerTab = 'inspector' | 'schedule' | 'json';
 
 interface Props {
+  lang: Lang;
   open: boolean;
   onClose: () => void;
   activeTab: DrawerTab;
@@ -64,15 +75,8 @@ interface Props {
   onResetDefaultProject: () => void;
 }
 
-const NETWORK_NAMES: Record<string, string> = {
-  electric: 'Instalacja elektryczna SN/nN',
-  water: 'Rurociąg wodny',
-  hydrogen: 'Rurociąg wodorowy H2',
-  thermal_heat: 'Sieć ciepła technologicznego',
-  thermal_cool: 'Sieć wody lodowej / chłodu',
-};
-
 export const SideDrawer: React.FC<Props> = ({
+  lang,
   open,
   onClose,
   activeTab,
@@ -123,11 +127,11 @@ export const SideDrawer: React.FC<Props> = ({
       const normalized = normalizeProjectJson(raw);
       setJsonError(null);
       onApplyProjectJson(normalized);
-      setJsonSavedMsg('Zastosowano model JSON');
+      setJsonSavedMsg(tr(lang, 'jsonApplied'));
       setTimeout(() => setJsonSavedMsg(null), 2500);
     } catch (err) {
       setJsonError(
-        err instanceof Error ? `Błąd JSON: ${err.message}` : 'Niepoprawny JSON'
+        err instanceof Error ? `JSON: ${err.message}` : 'Invalid JSON'
       );
     }
   };
@@ -156,11 +160,11 @@ export const SideDrawer: React.FC<Props> = ({
           const normalized = normalizeProjectJson(raw);
           onApplyProjectJson(normalized);
           setJsonError(null);
-          setJsonSavedMsg('Wgrano plik JSON');
+          setJsonSavedMsg(tr(lang, 'jsonUploaded'));
           setTimeout(() => setJsonSavedMsg(null), 2500);
         } catch (err) {
           setJsonError(
-            err instanceof Error ? err.message : 'Błąd wczytywania JSON'
+            err instanceof Error ? err.message : 'JSON load error'
           );
         }
       }
@@ -170,7 +174,7 @@ export const SideDrawer: React.FC<Props> = ({
   };
 
   return (
-    <aside className="fixed top-14 right-4 bottom-24 w-[min(430px,92vw)] z-20 bg-[#0e1623]/97 border border-slate-700/80 rounded-xl shadow-2xl flex flex-col overflow-hidden">
+    <aside className="fixed top-14 right-3 sm:right-4 bottom-24 w-[min(430px,92vw)] z-20 bg-[#0e1623]/97 border border-slate-700/80 rounded-xl shadow-2xl flex flex-col overflow-hidden">
       {/* Header + Tabs */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-[#121c2d]">
         <div className="flex items-center gap-1">
@@ -184,7 +188,7 @@ export const SideDrawer: React.FC<Props> = ({
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>Inspektor</span>
+            <span>{tr(lang, 'tabInspector')}</span>
           </button>
           <button
             type="button"
@@ -196,7 +200,7 @@ export const SideDrawer: React.FC<Props> = ({
             }`}
           >
             <GanttChart className="w-3.5 h-3.5" />
-            <span>Harmonogram</span>
+            <span>{tr(lang, 'tabSchedule')}</span>
           </button>
           <button
             type="button"
@@ -208,7 +212,7 @@ export const SideDrawer: React.FC<Props> = ({
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span>Model JSON</span>
+            <span>{tr(lang, 'tabJson')}</span>
           </button>
         </div>
 
@@ -216,7 +220,7 @@ export const SideDrawer: React.FC<Props> = ({
           type="button"
           onClick={onClose}
           className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-          aria-label="Zamknij panel"
+          aria-label={tr(lang, 'closePanel')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -228,12 +232,10 @@ export const SideDrawer: React.FC<Props> = ({
           <div className="flex flex-col gap-4">
             {!selectedObj && !selectedPipe && (
               <div className="text-sm text-slate-400 space-y-3">
-                <p>
-                  Kliknij dowolny obiekt, budynek lub odcinek rury/przewodu w widoku 3D, aby otworzyć kartę inspektora BIM oraz parametry przepływu.
-                </p>
+                <p>{tr(lang, 'inspectorPrompt')}</p>
                 <div className="border-t border-slate-800 pt-3">
                   <div className="text-xs font-medium text-slate-300 mb-2">
-                    Szybki wybór obiektu ({project.objects.length})
+                    {tr(lang, 'quickSelectObj')} ({project.objects.length})
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {project.objects.map((o) => (
@@ -244,10 +246,10 @@ export const SideDrawer: React.FC<Props> = ({
                         className="flex items-center justify-between px-3 py-2 text-left text-xs bg-[#152031] hover:bg-[#1b2a40] border border-slate-800 rounded-lg transition-colors cursor-pointer"
                       >
                         <span className="text-slate-200 font-medium truncate">
-                          {o.name}
+                          {translateObjectName(lang, o.id, o.name)}
                         </span>
                         <span className="font-mono-tabular text-slate-400 shrink-0 ml-2">
-                          Strefa {o.zone}
+                          {tr(lang, 'zonePrefix')} {o.zone}
                         </span>
                       </button>
                     ))}
@@ -259,15 +261,23 @@ export const SideDrawer: React.FC<Props> = ({
             {selectedObj && (
               <div className="space-y-4">
                 <div>
-                  <div className="text-xs text-slate-400 flex items-center gap-1.5">
-                    <span>Strefa {selectedObj.zone}</span>
+                  <div className="text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">
+                    <span>
+                      {tr(lang, 'zonePrefix')} {selectedObj.zone}
+                    </span>
                     <span>·</span>
-                    <span>{selectedObj.category}</span>
+                    <span>
+                      {translateObjectCategory(
+                        lang,
+                        selectedObj.id,
+                        selectedObj.category
+                      )}
+                    </span>
                     <span>·</span>
                     <span className="font-mono-tabular">{selectedObj.code}</span>
                   </div>
                   <h3 className="text-base font-semibold text-white mt-1">
-                    {selectedObj.name}
+                    {translateObjectName(lang, selectedObj.id, selectedObj.name)}
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed mt-1.5">
                     {selectedObj.description}
@@ -277,20 +287,22 @@ export const SideDrawer: React.FC<Props> = ({
                 {/* Geometry & Specs */}
                 <div className="grid grid-cols-2 gap-2 p-3 bg-[#131d2d] border border-slate-800 rounded-lg text-xs">
                   <div>
-                    <div className="text-slate-500">Pozycja (X, Y, Z)</div>
+                    <div className="text-slate-500">{tr(lang, 'posLabel')}</div>
                     <div className="font-mono-tabular text-slate-200 mt-0.5">
                       {selectedObj.position.join(' / ')} m
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Gabaryty (S × W × G)</div>
+                    <div className="text-slate-500">{tr(lang, 'dimsLabel')}</div>
                     <div className="font-mono-tabular text-slate-200 mt-0.5">
                       {selectedObj.dimensions.join(' × ')} m
                     </div>
                   </div>
                   {selectedObj.nominalCapacity && (
                     <div className="col-span-2 pt-1 border-t border-slate-800/80">
-                      <div className="text-slate-500">Parametr nominalny</div>
+                      <div className="text-slate-500">
+                        {tr(lang, 'nominalLabel')}
+                      </div>
                       <div className="font-mono-tabular text-amber-300 mt-0.5">
                         {selectedObj.nominalCapacity}
                       </div>
@@ -298,15 +310,19 @@ export const SideDrawer: React.FC<Props> = ({
                   )}
                 </div>
 
-                {/* 6 Phase Progress Bars (Budowa 4D) vs 5 Network Media Balance Bars (Symulacja pracy) */}
+                {/* 6 Phase Progress Bars vs 5 Network Media Balance Bars */}
                 {mode === '4d' ? (
                   <div className="p-3 bg-[#131d2d] border border-slate-800 rounded-lg space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-xs gap-2">
                       <span className="text-slate-400">
-                        Realizowana faza (Dzień {Math.round(currentDay)}):
+                        {tr(lang, 'currentPhaseLabel')} ({tr(lang, 'dayWord')}{' '}
+                        {Math.round(currentDay)}):
                       </span>
                       <span className="font-semibold text-amber-300 text-right">
-                        {objStates[selectedObj.id]?.phase}
+                        {translatePhase(
+                          lang,
+                          objStates[selectedObj.id]?.phase || ''
+                        )}
                       </span>
                     </div>
 
@@ -323,7 +339,7 @@ export const SideDrawer: React.FC<Props> = ({
                                   className="w-2 h-2 rounded-xs inline-block shrink-0"
                                   style={{ backgroundColor: item.dotColor }}
                                 />
-                                <span>{item.phase}</span>
+                                <span>{translatePhase(lang, item.phase)}</span>
                               </span>
                               <span className="font-mono-tabular text-slate-300 font-medium">
                                 {pct}%
@@ -342,51 +358,60 @@ export const SideDrawer: React.FC<Props> = ({
                   </div>
                 ) : (
                   <div className="p-3 bg-[#131d2d] border border-slate-800 rounded-lg space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-xs gap-2">
                       <span className="text-slate-400">
-                        Bilans mediów (Produkcja / Zapotrzebowanie):
+                        {tr(lang, 'mediaBalanceHeader')}
                       </span>
-                      <span className="text-[11px] font-mono-tabular text-slate-400">
-                        − lewo · + prawo
+                      <span className="text-[11px] font-mono-tabular text-slate-400 shrink-0">
+                        {tr(lang, 'mediaBalanceDir')}
                       </span>
                     </div>
 
                     <div className="space-y-2 pt-1 border-t border-slate-800/80">
-                      {computeObjectMediaBalances(selectedObj.id, activeScenario).map(
-                        (item) => {
-                          const absPct = Math.round(Math.abs(item.normalized) * 50);
-                          const isProd = item.normalized >= 0;
-                          return (
-                            <div key={item.network} className="space-y-1">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="flex items-center gap-1.5 text-slate-200">
-                                  <span
-                                    className="w-2 h-2 rounded-xs inline-block shrink-0"
-                                    style={{ backgroundColor: item.color }}
-                                  />
-                                  <span>{item.label}</span>
+                      {computeObjectMediaBalances(
+                        selectedObj.id,
+                        activeScenario
+                      ).map((item) => {
+                        const absPct = Math.round(
+                          Math.abs(item.normalized) * 50
+                        );
+                        const isProd = item.normalized >= 0;
+                        return (
+                          <div key={item.network} className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="flex items-center gap-1.5 text-slate-200">
+                                <span
+                                  className="w-2 h-2 rounded-xs inline-block shrink-0"
+                                  style={{ backgroundColor: item.color }}
+                                />
+                                <span>
+                                  {translateMediaShort(
+                                    lang,
+                                    item.network,
+                                    item.label
+                                  )}
                                 </span>
-                                <span className="font-mono-tabular text-slate-300 font-medium">
-                                  {item.valueLabel}
-                                </span>
-                              </div>
-                              <div className="relative w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800/80">
-                                <div className="absolute left-1/2 top-0 bottom-0 w-px bg-slate-500/70 z-10" />
-                                {absPct > 0 && (
-                                  <div
-                                    className="absolute top-0 bottom-0 rounded-xs transition-all duration-150"
-                                    style={{
-                                      backgroundColor: item.color,
-                                      left: isProd ? '50%' : `${50 - absPct}%`,
-                                      width: `${absPct}%`,
-                                    }}
-                                  />
-                                )}
-                              </div>
+                              </span>
+                              <span className="font-mono-tabular text-slate-300 font-medium">
+                                {item.valueLabel}
+                              </span>
                             </div>
-                          );
-                        }
-                      )}
+                            <div className="relative w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800/80">
+                              <div className="absolute left-1/2 top-0 bottom-0 w-px bg-slate-500/70 z-10" />
+                              {absPct > 0 && (
+                                <div
+                                  className="absolute top-0 bottom-0 rounded-xs transition-all duration-150"
+                                  style={{
+                                    backgroundColor: item.color,
+                                    left: isProd ? '50%' : `${50 - absPct}%`,
+                                    width: `${absPct}%`,
+                                  }}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -395,7 +420,7 @@ export const SideDrawer: React.FC<Props> = ({
                 {mode === '4d' ? (
                   <div className="p-3 bg-[#131d2d] border border-slate-800 rounded-lg space-y-2">
                     <div className="text-xs text-slate-400 font-medium">
-                      Zadania harmonogramu obiektu
+                      {tr(lang, 'objectTasksHeader')}
                     </div>
                     <div className="space-y-1.5 pt-1">
                       {computedTasks
@@ -418,13 +443,14 @@ export const SideDrawer: React.FC<Props> = ({
                               }`}
                             >
                               <div className="flex items-center justify-between font-medium">
-                                <span>{t.phase}</span>
+                                <span>{translatePhase(lang, t.phase)}</span>
                                 <span className="font-mono-tabular">
                                   D{t.startDay}–D{t.endDay} ({t.durationDays}d)
                                 </span>
                               </div>
                               <div className="text-[11px] font-mono-tabular opacity-80 mt-0.5">
-                                {formatPlDate(t.startDate)} → {formatPlDate(t.endDate)}
+                                {formatPlDate(t.startDate)} →{' '}
+                                {formatPlDate(t.endDate)}
                               </div>
                             </button>
                           );
@@ -433,41 +459,64 @@ export const SideDrawer: React.FC<Props> = ({
                   </div>
                 ) : (
                   <div className="p-3 bg-[#131d2d] border border-slate-800 rounded-lg space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Scenariusz: {activeScenario.name}</span>
-                      <span className="text-emerald-300 font-medium">
-                        {activeScenario.objectTelemetry[selectedObj.id]?.statusLabel ||
-                          'Praca ciągła'}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">
+                        {tr(lang, 'scenarioPrefix')}{' '}
+                        {translateScenarioName(
+                          lang,
+                          activeScenario.id,
+                          activeScenario.name
+                        )}
+                      </span>
+                      <span className="text-emerald-300 font-medium text-right">
+                        {activeScenario.objectTelemetry[selectedObj.id]
+                          ?.statusLabel || tr(lang, 'continuousOp')}
                       </span>
                     </div>
                     {activeScenario.objectTelemetry[selectedObj.id] && (
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 font-mono-tabular">
                         <div>
-                          <span className="text-slate-500">Bilans mocy: </span>
+                          <span className="text-slate-500">
+                            {tr(lang, 'powerBalance')}{' '}
+                          </span>
                           <span className="text-slate-100">
-                            {activeScenario.objectTelemetry[selectedObj.id].powerMw > 0
+                            {activeScenario.objectTelemetry[selectedObj.id]
+                              .powerMw > 0
                               ? '+'
                               : ''}
-                            {activeScenario.objectTelemetry[selectedObj.id].powerMw.toFixed(2)}{' '}
+                            {activeScenario.objectTelemetry[
+                              selectedObj.id
+                            ].powerMw.toFixed(2)}{' '}
                             MW
                           </span>
                         </div>
-                        {activeScenario.objectTelemetry[selectedObj.id].h2KgPerHour !==
-                          undefined && (
+                        {activeScenario.objectTelemetry[selectedObj.id]
+                          .h2KgPerHour !== undefined && (
                           <div>
-                            <span className="text-slate-500">Wodór H2: </span>
+                            <span className="text-slate-500">
+                              {tr(lang, 'h2Label')}{' '}
+                            </span>
                             <span className="text-emerald-300">
-                              {activeScenario.objectTelemetry[selectedObj.id].h2KgPerHour}{' '}
+                              {
+                                activeScenario.objectTelemetry[selectedObj.id]
+                                  .h2KgPerHour
+                              }{' '}
                               kg/h
                             </span>
                           </div>
                         )}
-                        {activeScenario.objectTelemetry[selectedObj.id].socPercent !==
-                          undefined && (
+                        {activeScenario.objectTelemetry[selectedObj.id]
+                          .socPercent !== undefined && (
                           <div>
-                            <span className="text-slate-500">Napełnienie / SoC: </span>
+                            <span className="text-slate-500">
+                              {tr(lang, 'socLabel')}{' '}
+                            </span>
                             <span className="text-amber-300">
-                              {activeScenario.objectTelemetry[selectedObj.id].socPercent}%
+                              {
+                                activeScenario.objectTelemetry[selectedObj.id]
+                                  .socPercent
+                              }
+                              %
                             </span>
                           </div>
                         )}
@@ -479,7 +528,7 @@ export const SideDrawer: React.FC<Props> = ({
                 {/* Linked utility routes */}
                 <div className="space-y-1.5">
                   <div className="text-xs font-medium text-slate-400">
-                    Powiązane magistrale i przewody
+                    {tr(lang, 'linkedPipes')}
                   </div>
                   {project.pipes
                     .filter(
@@ -496,7 +545,8 @@ export const SideDrawer: React.FC<Props> = ({
                       >
                         <span className="text-slate-200 truncate">{p.name}</span>
                         <span className="text-[11px] font-mono-tabular text-slate-400 ml-2 shrink-0">
-                          {activeScenario.pipeFlows[p.id]?.rateLabel || p.mediumLabel}
+                          {activeScenario.pipeFlows[p.id]?.rateLabel ||
+                            p.mediumLabel}
                         </span>
                       </button>
                     ))}
@@ -508,7 +558,7 @@ export const SideDrawer: React.FC<Props> = ({
               <div className="space-y-4">
                 <div>
                   <div className="text-xs text-slate-400">
-                    {NETWORK_NAMES[selectedPipe.network] || selectedPipe.network} · DN{' '}
+                    {translateNetworkName(lang, selectedPipe.network)} · DN{' '}
                     {selectedPipe.diameterMm} mm
                   </div>
                   <h3 className="text-base font-semibold text-white mt-1">
@@ -520,45 +570,65 @@ export const SideDrawer: React.FC<Props> = ({
                 </div>
 
                 <div className="p-3 bg-[#131d2d] border border-slate-800 rounded-lg space-y-2 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Obiekt źródłowy:</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-400">{tr(lang, 'sourceObj')}</span>
                     <button
                       type="button"
                       onClick={() =>
                         onSelect({ type: 'object', id: selectedPipe.fromObject })
                       }
-                      className="text-sky-300 hover:underline cursor-pointer"
+                      className="text-sky-300 hover:underline cursor-pointer text-right"
                     >
-                      {project.objects.find((o) => o.id === selectedPipe.fromObject)?.name}
+                      {translateObjectName(
+                        lang,
+                        selectedPipe.fromObject,
+                        project.objects.find(
+                          (o) => o.id === selectedPipe.fromObject
+                        )?.name || selectedPipe.fromObject
+                      )}
                     </button>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Obiekt docelowy:</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-400">{tr(lang, 'targetObj')}</span>
                     <button
                       type="button"
                       onClick={() =>
                         onSelect({ type: 'object', id: selectedPipe.toObject })
                       }
-                      className="text-sky-300 hover:underline cursor-pointer"
+                      className="text-sky-300 hover:underline cursor-pointer text-right"
                     >
-                      {project.objects.find((o) => o.id === selectedPipe.toObject)?.name}
+                      {translateObjectName(
+                        lang,
+                        selectedPipe.toObject,
+                        project.objects.find(
+                          (o) => o.id === selectedPipe.toObject
+                        )?.name || selectedPipe.toObject
+                      )}
                     </button>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Faza montażu:</span>
-                    <span className="text-slate-200">{selectedPipe.installPhase}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-400">
+                      {tr(lang, 'installPhaseLabel')}
+                    </span>
+                    <span className="text-slate-200">
+                      {translatePhase(lang, selectedPipe.installPhase)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Status w scenariuszu:</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-400">
+                      {tr(lang, 'scenarioStatusLabel')}
+                    </span>
                     <span className="font-mono-tabular text-emerald-300">
                       {activeScenario.pipeFlows[selectedPipe.id]?.active
                         ? activeScenario.pipeFlows[selectedPipe.id].rateLabel
-                        : 'Brak przepływu'}
+                        : tr(lang, 'noFlow')}
                     </span>
                   </div>
                   {mode === '4d' && (
                     <div className="flex justify-between border-t border-slate-800 pt-2">
-                      <span className="text-slate-400">Postęp montażu 4D:</span>
+                      <span className="text-slate-400">
+                        {tr(lang, 'installProgress4d')}
+                      </span>
                       <span className="font-mono-tabular text-amber-300">
                         {Math.round(
                           getPipe4DStatus(selectedPipe, currentDay, computedTasks)
@@ -572,7 +642,7 @@ export const SideDrawer: React.FC<Props> = ({
 
                 <div className="p-3 bg-[#131d2d] border border-slate-800 rounded-lg text-xs">
                   <div className="text-slate-400 mb-1.5">
-                    Punkty łamania trasy w korytarzu (X, Y, Z)
+                    {tr(lang, 'waypointsLabel')}
                   </div>
                   <div className="font-mono-tabular text-[11px] text-slate-300 space-y-1">
                     {selectedPipe.points.map((pt, idx) => (
@@ -590,9 +660,12 @@ export const SideDrawer: React.FC<Props> = ({
         {activeTab === 'schedule' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Harmonogram CPM ({computedTasks.length} zadań)</span>
+              <span>
+                {tr(lang, 'cpmSchedule')} ({computedTasks.length}{' '}
+                {tr(lang, 'tasksCount')})
+              </span>
               <span className="font-mono-tabular text-slate-200">
-                Razem: {totalDays} dni
+                {tr(lang, 'totalWord')} {totalDays} {tr(lang, 'daysShort')}
               </span>
             </div>
 
@@ -628,8 +701,10 @@ export const SideDrawer: React.FC<Props> = ({
                     </div>
                     <div className="flex items-center justify-between text-[11px] font-mono-tabular text-slate-400 mt-0.5">
                       <span>
-                        {t.zone === 'GLOBAL' ? 'Cała wyspa' : `Strefa ${t.zone}`} ·{' '}
-                        {t.phase}
+                        {t.zone === 'GLOBAL'
+                          ? tr(lang, 'wholeIsland')
+                          : `${tr(lang, 'zonePrefix')} ${t.zone}`}{' '}
+                        · {translatePhase(lang, t.phase)}
                       </span>
                       <span>
                         {formatPlDate(t.startDate)} – {formatPlDate(t.endDate)}
@@ -668,7 +743,7 @@ export const SideDrawer: React.FC<Props> = ({
                   className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-md transition-colors cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  <span>Zastosuj JSON</span>
+                  <span>{tr(lang, 'applyJson')}</span>
                 </button>
                 <button
                   type="button"
@@ -676,7 +751,7 @@ export const SideDrawer: React.FC<Props> = ({
                   className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#162133] hover:bg-[#1e2d44] text-slate-200 border border-slate-700 rounded-md transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Pobierz</span>
+                  <span>{tr(lang, 'downloadJson')}</span>
                 </button>
                 <button
                   type="button"
@@ -684,7 +759,7 @@ export const SideDrawer: React.FC<Props> = ({
                   className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#162133] hover:bg-[#1e2d44] text-slate-200 border border-slate-700 rounded-md transition-colors cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Wgraj</span>
+                  <span>{tr(lang, 'uploadJson')}</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -699,10 +774,9 @@ export const SideDrawer: React.FC<Props> = ({
                 type="button"
                 onClick={onResetDefaultProject}
                 className="flex items-center gap-1 px-2 py-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Przywróć domyślny model JSON"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Domyślny</span>
+                <span>{tr(lang, 'defaultJson')}</span>
               </button>
             </div>
 
@@ -729,3 +803,4 @@ export const SideDrawer: React.FC<Props> = ({
     </aside>
   );
 };
+

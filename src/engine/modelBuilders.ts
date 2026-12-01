@@ -900,12 +900,34 @@ export function buildPipeRoute(def: PipeRouteDef): BuiltPipeHandle {
   for (let i = 0; i < vecs.length; i++) {
     const pt = vecs[i];
     if (pt.y > 0.75) {
+      const isGantryCol = pt.y >= 5.5;
       const col = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.1, pt.y, 6),
+        new THREE.CylinderGeometry(
+          isGantryCol ? 0.14 : 0.08,
+          isGantryCol ? 0.17 : 0.1,
+          pt.y,
+          8
+        ),
         supportMat
       );
       col.position.set(pt.x, pt.y / 2, pt.z);
       supportGroup.add(col);
+    }
+    if (i < vecs.length - 1) {
+      const nextPt = vecs[i + 1];
+      if (pt.y >= 5.5 && nextPt.y >= 5.5) {
+        const spanLen = pt.distanceTo(nextPt);
+        if (spanLen >= 4.0) {
+          const beam = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.24, spanLen),
+            supportMat
+          );
+          beam.position.lerpVectors(pt, nextPt, 0.5);
+          beam.position.y -= 0.34;
+          beam.lookAt(nextPt.x, beam.position.y, nextPt.z);
+          supportGroup.add(beam);
+        }
+      }
     }
     if (i > 0 && i < vecs.length - 1) {
       const joint = new THREE.Mesh(

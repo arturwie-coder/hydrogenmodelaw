@@ -14,6 +14,9 @@ interface ActiveVehicle {
   pausePointIdx: number;
   pausedDone: boolean;
   beacon?: THREE.Mesh;
+  speedFactor?: number;
+  avoidLateral?: number;
+  hornCooldown?: number;
 }
 
 interface WalkingPerson {
@@ -25,6 +28,8 @@ interface WalkingPerson {
   segProgress: number;
   speed: number;
   walkPhase: number;
+  speedFactor?: number;
+  avoidLateral?: number;
 }
 
 type FlyerKind = 'geese' | 'stork' | 'eagle' | 'ufo';
@@ -313,8 +318,8 @@ function createVehicleMesh(
     const turret = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 2.8), yellowMat);
     turret.position.set(0, 2.1, -0.8);
     const boom = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.75, 11.0), yellowMat);
-    boom.position.set(0, 5.2, 2.2);
-    boom.rotation.x = -0.58;
+    boom.position.set(0, 3.25, 1.4);
+    boom.rotation.x = -0.22;
     boom.castShadow = true;
     g.add(deck, cab, turret, boom);
     beacon = new THREE.Mesh(
@@ -376,6 +381,7 @@ function createVehicleMesh(
     });
   }
 
+  g.scale.setScalar(kind === 'car' ? 0.8 : 0.76);
   return { group: g, beacon };
 }
 
@@ -398,6 +404,7 @@ function createPersonMesh(): {
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), helmMat);
   head.position.y = 1.62;
   g.add(leftLeg, rightLeg, torso, head);
+  g.scale.setScalar(0.84);
   return { group: g, leftLeg, rightLeg };
 }
 
@@ -1124,6 +1131,7 @@ export class TrafficAndAtmosphereManager {
     isLateConstruction: boolean;
     isSitePrepared: boolean;
     onUfoSpawn?: () => void;
+    onVehicleHorn?: () => void;
   }): void {
     const {
       delta,
@@ -1298,26 +1306,66 @@ export class TrafficAndAtmosphereManager {
       }
     }
 
-    // 4. People walking strictly along the 1.5m concrete sidewalks
-    for (const p of this.people) {
+    // 4. People walking along the 1.5m concrete sidewalks with collision avoidance
+    for (let pi = 0; pi < this.people.length; pi++) {
+      const p = this.people[pi];
       p.mesh.visible = mode === 'simulation';
       if (mode !== 'simulation') continue;
+
       const a = p.waypoints[p.segIdx];
       const b = p.waypoints[(p.segIdx + 1) % p.waypoints.length];
-      const dist = a.distanceTo(b);
-      p.segProgress += (p.speed * delta) / Math.max(0.1, dist);
+      _dir.subVectors(b, a);
+      const segLen = Math.max(0.1, _dir.length());
+      _dir.divideScalar(segLen);
+      const rightX = -_dir.z;
+      const rightZ = _dir.x;
+
+      let targetSpeedFactor = 1.0;
+      let targetLateral = 0.0;
+
+      // Avoid vehicles smoothly
+      for (const v of this.vehicles) {
+        const dx = v.mesh.position.x - p.mesh.position.x;
+        const dz = v.mesh.position.z - p.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        const vRad = v.kind === 'tanker' || v.kind === 'crane' ? 3.2 : 2.2;
+        if (d < vRad + 3.6) {
+          targetSpeedFactor = Math.min(targetSpeedFactor, d < vRad + 1.8 ? 0.08 : 0.45);
+          const sideSign = dx * rightX + dz * rightZ >= 0 ? -1 : 1;
+          targetLateral = sideSign * 0.9;
+        }
+      }
+
+      // Avoid overlapping other pedestrians
+      for (let pj = 0; pj < this.people.length; pj++) {
+        if (pi === pj) continue;
+        const op = this.people[pj];
+        if (!op.mesh.visible) continue;
+        const dx = op.mesh.position.x - p.mesh.position.x;
+        const dz = op.mesh.position.z - p.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        const along = dx * _dir.x + dz * _dir.z;
+        if (d < 1.6 && along > 0) {
+          targetSpeedFactor = Math.min(targetSpeedFactor, 0.35);
+          targetLateral = (dx * rightX + dz * rightZ >= 0 ? -0.45 : 0.45);
+        }
+      }
+
+      p.speedFactor = THREE.MathUtils.damp(p.speedFactor ?? 1, targetSpeedFactor, 5.0, delta);
+      p.avoidLateral = THREE.MathUtils.damp(p.avoidLateral ?? 0, targetLateral, 4.5, delta);
+
+      p.segProgress += (p.speed * p.speedFactor * delta) / segLen;
       if (p.segProgress >= 1) {
         p.segProgress = 0;
         p.segIdx = (p.segIdx + 1) % p.waypoints.length;
       }
       p.mesh.position.lerpVectors(a, b, p.segProgress);
-      _dir.subVectors(b, a);
-      if (_dir.lengthSq() > 0.001) {
-        p.mesh.rotation.y = Math.atan2(_dir.x, _dir.z);
-      }
-      p.walkPhase += delta * 6.5;
-      p.leftLeg.rotation.x = Math.sin(p.walkPhase) * 0.45;
-      p.rightLeg.rotation.x = -Math.sin(p.walkPhase) * 0.45;
+      p.mesh.position.x += rightX * p.avoidLateral;
+      p.mesh.position.z += rightZ * p.avoidLateral;
+      p.mesh.rotation.y = Math.atan2(_dir.x, _dir.z);
+      p.walkPhase += delta * 6.5 * p.speedFactor;
+      p.leftLeg.rotation.x = Math.sin(p.walkPhase) * 0.45 * p.speedFactor;
+      p.rightLeg.rotation.x = -Math.sin(p.walkPhase) * 0.45 * p.speedFactor;
     }
 
     // 5. Road Vehicles Spawning (including occasional car to Building 16 parking)
@@ -1444,12 +1492,18 @@ export class TrafficAndAtmosphereManager {
       }
     }
 
-    // Advance all active vehicles along waypoints
+    // Advance all active vehicles along waypoints with proximity avoidance & horn
+    const getVehicleRadius = (kind: VehicleKind) =>
+      kind === 'tanker' || kind === 'crane' ? 3.1 : kind === 'van' || kind === 'utility' ? 2.3 : 1.9;
+
     for (let i = this.vehicles.length - 1; i >= 0; i--) {
       const v = this.vehicles[i];
       if (v.beacon) {
         const mat = v.beacon.material as THREE.MeshStandardMaterial;
         mat.emissiveIntensity = Math.sin(elapsed * 8) > 0 ? 1.8 : 0.2;
+      }
+      if ((v.hornCooldown ?? 0) > 0) {
+        v.hornCooldown = Math.max(0, (v.hornCooldown ?? 0) - delta);
       }
 
       if (v.segIdx >= v.waypoints.length - 1) {
@@ -1468,8 +1522,72 @@ export class TrafficAndAtmosphereManager {
 
       const a = v.waypoints[v.segIdx];
       const b = v.waypoints[v.segIdx + 1];
-      const dist = a.distanceTo(b);
-      v.segProgress += (v.speed * delta) / Math.max(0.1, dist);
+      _dir.subVectors(b, a);
+      const dist = Math.max(0.1, _dir.length());
+      _dir.divideScalar(dist);
+      const rightX = -_dir.z;
+      const rightZ = _dir.x;
+
+      const myRad = getVehicleRadius(v.kind);
+      let targetFactor = 1.0;
+      let targetLateral = 0.0;
+      let shouldHorn = false;
+
+      // Check other vehicles (smooth deceleration + lane-edge sidestep)
+      for (let j = 0; j < this.vehicles.length; j++) {
+        if (i === j) continue;
+        const ov = this.vehicles[j];
+        const dx = ov.mesh.position.x - v.mesh.position.x;
+        const dz = ov.mesh.position.z - v.mesh.position.z;
+        const along = dx * _dir.x + dz * _dir.z;
+        const lat = dx * rightX + dz * rightZ;
+        const oRad = getVehicleRadius(ov.kind);
+        const safeFront = myRad + oRad + 4.8;
+        if (along > -0.6 && along < safeFront && Math.abs(lat) < myRad + oRad + 1.2) {
+          const brakeFrac = THREE.MathUtils.clamp(
+            (along - (myRad + oRad + 0.8)) / 4.0,
+            0.05,
+            1.0
+          );
+          targetFactor = Math.min(targetFactor, brakeFrac);
+          targetLateral = lat >= 0 ? -1.35 : 1.35;
+          if (along > 0 && along < myRad + oRad + 3.8) {
+            shouldHorn = true;
+          }
+        }
+      }
+
+      // Check pedestrians (prevent ghost overlap + horn alert)
+      for (const p of this.people) {
+        if (!p.mesh.visible) continue;
+        const dx = p.mesh.position.x - v.mesh.position.x;
+        const dz = p.mesh.position.z - v.mesh.position.z;
+        const along = dx * _dir.x + dz * _dir.z;
+        const lat = dx * rightX + dz * rightZ;
+        const safePed = myRad + 4.2;
+        if (along > -0.4 && along < safePed && Math.abs(lat) < myRad + 1.4) {
+          const brakeFrac = THREE.MathUtils.clamp(
+            (along - (myRad + 0.9)) / 3.3,
+            0.04,
+            1.0
+          );
+          targetFactor = Math.min(targetFactor, brakeFrac);
+          targetLateral = lat >= 0 ? -1.1 : 1.1;
+          if (along > 0 && along < myRad + 3.8) {
+            shouldHorn = true;
+          }
+        }
+      }
+
+      if (shouldHorn && (v.hornCooldown ?? 0) <= 0) {
+        v.hornCooldown = 5.0;
+        params.onVehicleHorn?.();
+      }
+
+      v.speedFactor = THREE.MathUtils.damp(v.speedFactor ?? 1, targetFactor, 4.5, delta);
+      v.avoidLateral = THREE.MathUtils.damp(v.avoidLateral ?? 0, targetLateral, 4.0, delta);
+
+      v.segProgress += (v.speed * v.speedFactor * delta) / dist;
       if (v.segProgress >= 1) {
         v.segProgress = 0;
         v.segIdx += 1;
@@ -1478,9 +1596,16 @@ export class TrafficAndAtmosphereManager {
 
       const pA = v.waypoints[v.segIdx];
       const pB = v.waypoints[v.segIdx + 1];
-      v.mesh.position.lerpVectors(pA, pB, v.segProgress);
       _dir.subVectors(pB, pA);
-      if (_dir.lengthSq() > 0.001) {
+      const segLen = Math.max(0.1, _dir.length());
+      _dir.divideScalar(segLen);
+      const rX = -_dir.z;
+      const rZ = _dir.x;
+
+      v.mesh.position.lerpVectors(pA, pB, v.segProgress);
+      v.mesh.position.x += rX * (v.avoidLateral ?? 0);
+      v.mesh.position.z += rZ * (v.avoidLateral ?? 0);
+      if (segLen > 0.001) {
         v.mesh.rotation.y = Math.atan2(_dir.x, _dir.z);
       }
     }

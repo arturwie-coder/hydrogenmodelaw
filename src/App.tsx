@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Lock, Volume2, VolumeX } from 'lucide-react';
 import { DEFAULT_PROJECT } from './data/defaultProject';
 import { computeSchedule } from './engine/scheduler';
 import { SoundEngine } from './engine/soundEngine';
@@ -15,8 +15,17 @@ import {
 import { EnergyIslandViewport } from './components/EnergyIslandViewport';
 import { BottomDock } from './components/BottomDock';
 import { DrawerTab, SideDrawer } from './components/SideDrawer';
+import { AccessGateOverlay } from './components/AccessGateOverlay';
+import { IntroOverlay } from './components/IntroOverlay';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { Lang, tr } from './i18n/translations';
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>('pl');
+  const [gateOpen, setGateOpen] = useState<boolean>(true);
+  const [introActive, setIntroActive] = useState<boolean>(false);
+  const [introProgress, setIntroProgress] = useState<number>(0);
+
   const [project, setProject] = useState<ProjectModel>(DEFAULT_PROJECT);
   const [mode, setMode] = useState<AppMode>('4d');
   const [currentDay, setCurrentDay] = useState<number>(48);
@@ -30,6 +39,7 @@ export default function App() {
   const [showWorkBars, setShowWorkBars] = useState<boolean>(false);
   const [showSimBars, setShowSimBars] = useState<boolean>(true);
   const [season, setSeason] = useState<SeasonId>('auto');
+  const [fogEnabled, setFogEnabled] = useState<boolean>(true);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
   const [isRaining, setIsRaining] = useState<boolean>(false);
   const soundEngineRef = useRef<SoundEngine | null>(null);
@@ -95,6 +105,7 @@ export default function App() {
   // Keyboard shortcuts (H = hide/show dock, Space = play/pause when in 4D mode)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (gateOpen || introActive) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
       if (e.key === 'h' || e.key === 'H') {
@@ -111,7 +122,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, currentDay, schedule.totalDays]);
+  }, [gateOpen, introActive, mode, currentDay, schedule.totalDays]);
 
   // Initialize & dispose SoundEngine
   useEffect(() => {
@@ -154,7 +165,21 @@ export default function App() {
     });
   };
 
+  const handleUnlockGate = () => {
+    setGateOpen(false);
+    setIntroProgress(0);
+    setIntroActive(true);
+  };
+
+  const handleLockForTest = () => {
+    setIsPlaying(false);
+    setIntroActive(false);
+    setDrawerOpen(false);
+    setGateOpen(true);
+  };
+
   const handleSelect3D = (target: SelectionTarget) => {
+    if (gateOpen || introActive) return;
     setSelection(target);
     if (target) {
       soundEngineRef.current?.playSelectPing(target.type);
@@ -205,17 +230,19 @@ export default function App() {
     setCurrentDay(Math.max(0, Math.min(schedule.totalDays, day)));
   };
 
+  const uiVisible = !gateOpen && !introActive;
+
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#0b111a] text-slate-100">
+    <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#0b111a] text-slate-100">
       {/* Slim 3-Zone Top Bar */}
-      <header className="fixed top-0 inset-x-0 h-12 z-30 flex items-center justify-between gap-8 px-5 bg-[#0e1623]/95 border-b border-slate-800">
-        {/* Zone 1: Single-line Brand Title */}
-        <div className="text-sm font-semibold tracking-tight text-white whitespace-nowrap shrink-0">
-          BIM 4D Wyspa Energetyczna
+      <header className="fixed top-0 inset-x-0 h-12 z-30 flex items-center justify-between gap-2 sm:gap-5 px-3 sm:px-5 bg-[#0e1623]/95 border-b border-slate-800">
+        {/* Zone 1: Brand Title */}
+        <div className="text-xs sm:text-sm font-semibold tracking-tight text-white truncate min-w-0">
+          {tr(lang, 'appTitle')}
         </div>
 
         {/* Zone 2: Clean Nav Links */}
-        <nav className="flex items-center gap-6 text-xs font-medium text-slate-300">
+        <nav className="hidden md:flex items-center gap-5 text-xs font-medium text-slate-300 shrink-0">
           <button
             type="button"
             onClick={() => handleOpenDrawerTab('inspector')}
@@ -225,7 +252,7 @@ export default function App() {
                 : ''
             }`}
           >
-            Inspektor
+            {tr(lang, 'navInspector')}
           </button>
           <button
             type="button"
@@ -236,7 +263,7 @@ export default function App() {
                 : ''
             }`}
           >
-            Harmonogram 4D
+            {tr(lang, 'navSchedule')}
           </button>
           <button
             type="button"
@@ -247,21 +274,69 @@ export default function App() {
                 : ''
             }`}
           >
-            Model JSON
+            {tr(lang, 'navJson')}
           </button>
         </nav>
 
-        {/* Zone 3: Sound Toggle & Primary Mode Action */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: PL/EN Switch + PWA Install + Lock Test + Sound + Mode */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Discreet PL | EN Switch */}
+          <div
+            className="flex items-center p-0.5 rounded-md bg-[#162133] border border-slate-700 shrink-0"
+            role="group"
+            aria-label="Language"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('pl')}
+              className={`px-1.5 py-0.5 text-[11px] font-semibold rounded transition-colors cursor-pointer ${
+                lang === 'pl'
+                  ? 'bg-cyan-400 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              PL
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-1.5 py-0.5 text-[11px] font-semibold rounded transition-colors cursor-pointer ${
+                lang === 'en'
+                  ? 'bg-cyan-400 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          <PWAInstallButton lang={lang} />
+
+          {/* Discreet Lock / Password Test button */}
+          <button
+            type="button"
+            onClick={handleLockForTest}
+            title={tr(lang, 'lockTest')}
+            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md bg-[#162133] border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Lock className="w-3 h-3 text-amber-400" />
+            <span className="hidden lg:inline">{tr(lang, 'lockTest')}</span>
+            <span className="hidden sm:inline lg:hidden">
+              {tr(lang, 'lockTestShort')}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={handleToggleSound}
             title={
               soundEnabled
-                ? 'Wyłącz dźwięk obiektów i otoczenia'
-                : 'Włącz delikatne dźwięki obiektów i prac'
+                ? tr(lang, 'soundOnTitle')
+                : tr(lang, 'soundOffTitle')
             }
-            aria-label={soundEnabled ? 'Wyłącz dźwięk' : 'Włącz dźwięk'}
+            aria-label={
+              soundEnabled ? tr(lang, 'soundAriaOn') : tr(lang, 'soundAriaOff')
+            }
             className={`flex items-center justify-center w-8 h-8 rounded-md border transition-colors cursor-pointer ${
               soundEnabled
                 ? 'bg-[#1a2b44] border-sky-500/70 text-sky-300 hover:bg-[#223656]'
@@ -280,48 +355,50 @@ export default function App() {
             onClick={() =>
               handleModeChange(mode === '4d' ? 'simulation' : '4d')
             }
-            className="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {mode === '4d' ? 'Symulacja pracy' : 'Budowa 4D'}
+            {mode === '4d' ? tr(lang, 'modeSim') : tr(lang, 'mode4d')}
           </button>
         </div>
       </header>
 
-      {/* Subtle top-left network legend (clean unboxed text + color swatches + author line) */}
-      <div className="fixed top-14 left-4 z-10 pointer-events-none hidden sm:flex flex-col items-start gap-1 px-3 py-1.5 rounded-lg bg-[#0e1623]/90 border border-slate-800/90 text-[11px] text-slate-300">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-green-500 inline-block" />
-            <span>Prąd SN/nN</span>
-          </span>
-          <span className="text-slate-600">·</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-sky-500 inline-block" />
-            <span>Woda</span>
-          </span>
-          <span className="text-slate-600">·</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-cyan-400 inline-block" />
-            <span>Wodór H2</span>
-          </span>
-          <span className="text-slate-600">·</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-red-500 inline-block" />
-            <span>Ciepło</span>
-          </span>
-          <span className="text-slate-600">·</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs bg-orange-500 inline-block" />
-            <span>Chłód</span>
-          </span>
+      {/* Top-left network legend + author credit */}
+      {uiVisible && (
+        <div className="fixed top-14 left-4 z-10 pointer-events-none hidden sm:flex flex-col items-start gap-1 px-3 py-1.5 rounded-lg bg-[#0e1623]/90 border border-slate-800/90 text-[11px] text-slate-300">
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-green-500 inline-block" />
+              <span>{tr(lang, 'legendPower')}</span>
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-sky-500 inline-block" />
+              <span>{tr(lang, 'legendWater')}</span>
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-cyan-400 inline-block" />
+              <span>{tr(lang, 'legendH2')}</span>
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-red-500 inline-block" />
+              <span>{tr(lang, 'legendHeat')}</span>
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-orange-500 inline-block" />
+              <span>{tr(lang, 'legendCool')}</span>
+            </span>
+          </div>
+          <div
+            className="text-slate-400 tracking-wide leading-tight"
+            style={{ fontSize: '0.8em' }}
+          >
+            {tr(lang, 'authorCredit')}
+          </div>
         </div>
-        <div
-          className="text-slate-400 tracking-wide leading-tight"
-          style={{ fontSize: '0.8em' }}
-        >
-          KONCEPCJA &amp; REALIZACJA: Artur Wierzbicki
-        </div>
-      </div>
+      )}
 
       {/* Full-screen 3D WebGL Viewport */}
       <main className="w-full h-full pt-12">
@@ -338,6 +415,10 @@ export default function App() {
           showWorkBars={showWorkBars}
           showSimBars={showSimBars}
           season={season}
+          fogEnabled={fogEnabled}
+          introActive={introActive}
+          onIntroProgress={setIntroProgress}
+          onIntroComplete={() => setIntroActive(false)}
           flowSpeedMultiplier={flowSpeedMultiplier}
           cameraPreset={cameraPreset}
           cameraPresetTrigger={cameraPresetTrigger}
@@ -346,76 +427,104 @@ export default function App() {
           onWeatherChange={setIsRaining}
           onUfoFlyover={() => soundEngineRef.current?.playUfoShimmer()}
           onSheepClick={() => soundEngineRef.current?.playSheepBleat()}
+          onVehicleHorn={() => soundEngineRef.current?.playVehicleHorn()}
         />
       </main>
 
       {/* Collapsible Bottom Control Dock */}
-      <BottomDock
-        collapsed={dockCollapsed}
-        onToggleCollapse={() => setDockCollapsed((c) => !c)}
-        mode={mode}
-        onModeChange={handleModeChange}
-        startDate={project.startDate}
-        endDate={schedule.endDate}
-        totalDays={schedule.totalDays}
-        currentDay={currentDay}
-        onDayChange={(d) => {
-          setIsPlaying(false);
-          setCurrentDay(d);
-        }}
-        isPlaying={isPlaying}
-        onTogglePlay={() => {
-          setIsPlaying((p) => {
-            if (!p && currentDay >= schedule.totalDays) {
-              setCurrentDay(0);
-            }
-            return !p;
-          });
-        }}
-        playSpeedDaysPerSec={playSpeed}
-        onPlaySpeedChange={setPlaySpeed}
-        zoneFilter={zoneFilter}
-        onZoneFilterChange={setZoneFilter}
-        phaseFilter={phaseFilter}
-        onPhaseFilterChange={setPhaseFilter}
-        showPreStartGhost={showPreStartGhost}
-        onTogglePreStartGhost={() => setShowPreStartGhost((v) => !v)}
-        showZoneOverlays={showZoneOverlays}
-        onToggleZoneOverlays={() => setShowZoneOverlays((v) => !v)}
-        showWorkBars={showWorkBars}
-        onToggleWorkBars={() => setShowWorkBars((v) => !v)}
-        showSimBars={showSimBars}
-        onToggleSimBars={() => setShowSimBars((v) => !v)}
-        season={season}
-        onSeasonChange={setSeason}
-        activeTasksNow={activeTasksNow}
-        scenarios={project.scenarios}
-        activeScenarioId={activeScenario.id}
-        onScenarioChange={setActiveScenarioId}
-        flowSpeedMultiplier={flowSpeedMultiplier}
-        onFlowSpeedChange={setFlowSpeedMultiplier}
-        cameraPreset={cameraPreset}
-        onSelectCameraPreset={handleSelectCameraPreset}
-      />
+      {uiVisible && (
+        <BottomDock
+          lang={lang}
+          collapsed={dockCollapsed}
+          onToggleCollapse={() => setDockCollapsed((c) => !c)}
+          mode={mode}
+          onModeChange={handleModeChange}
+          startDate={project.startDate}
+          endDate={schedule.endDate}
+          totalDays={schedule.totalDays}
+          currentDay={currentDay}
+          onDayChange={(d) => {
+            setIsPlaying(false);
+            setCurrentDay(d);
+          }}
+          isPlaying={isPlaying}
+          onTogglePlay={() => {
+            setIsPlaying((p) => {
+              if (!p && currentDay >= schedule.totalDays) {
+                setCurrentDay(0);
+              }
+              return !p;
+            });
+          }}
+          playSpeedDaysPerSec={playSpeed}
+          onPlaySpeedChange={setPlaySpeed}
+          zoneFilter={zoneFilter}
+          onZoneFilterChange={setZoneFilter}
+          phaseFilter={phaseFilter}
+          onPhaseFilterChange={setPhaseFilter}
+          showPreStartGhost={showPreStartGhost}
+          onTogglePreStartGhost={() => setShowPreStartGhost((v) => !v)}
+          showZoneOverlays={showZoneOverlays}
+          onToggleZoneOverlays={() => setShowZoneOverlays((v) => !v)}
+          showWorkBars={showWorkBars}
+          onToggleWorkBars={() => setShowWorkBars((v) => !v)}
+          showSimBars={showSimBars}
+          onToggleSimBars={() => setShowSimBars((v) => !v)}
+          season={season}
+          onSeasonChange={setSeason}
+          fogEnabled={fogEnabled}
+          onToggleFog={() => setFogEnabled((f) => !f)}
+          activeTasksNow={activeTasksNow}
+          scenarios={project.scenarios}
+          activeScenarioId={activeScenario.id}
+          onScenarioChange={setActiveScenarioId}
+          flowSpeedMultiplier={flowSpeedMultiplier}
+          onFlowSpeedChange={setFlowSpeedMultiplier}
+          cameraPreset={cameraPreset}
+          onSelectCameraPreset={handleSelectCameraPreset}
+        />
+      )}
 
       {/* On-Demand Slide-Over Engineering Drawer */}
-      <SideDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        activeTab={drawerTab}
-        onTabChange={setDrawerTab}
-        project={project}
-        computedTasks={schedule.tasks}
-        totalDays={schedule.totalDays}
-        mode={mode}
-        currentDay={currentDay}
-        activeScenario={activeScenario}
-        selection={selection}
-        onSelect={setSelection}
-        onJumpToDay={handleJumpToDay}
-        onApplyProjectJson={handleApplyProjectJson}
-        onResetDefaultProject={handleResetDefaultProject}
-      />
+      {uiVisible && (
+        <SideDrawer
+          lang={lang}
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          activeTab={drawerTab}
+          onTabChange={setDrawerTab}
+          project={project}
+          computedTasks={schedule.tasks}
+          totalDays={schedule.totalDays}
+          mode={mode}
+          currentDay={currentDay}
+          activeScenario={activeScenario}
+          selection={selection}
+          onSelect={setSelection}
+          onJumpToDay={handleJumpToDay}
+          onApplyProjectJson={handleApplyProjectJson}
+          onResetDefaultProject={handleResetDefaultProject}
+        />
+      )}
+
+      {/* 5-second Animated Intro Overlay */}
+      {introActive && !gateOpen && (
+        <IntroOverlay
+          lang={lang}
+          progress={introProgress}
+          onSkip={() => setIntroActive(false)}
+        />
+      )}
+
+      {/* Welcome / Password Gate Overlay with B&W Snowing TV Effect */}
+      {gateOpen && (
+        <AccessGateOverlay
+          lang={lang}
+          onLangChange={setLang}
+          onUnlock={handleUnlockGate}
+        />
+      )}
     </div>
   );
 }
+

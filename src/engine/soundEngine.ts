@@ -200,6 +200,50 @@ export class SoundEngine {
     osc.stop(t + 1.35);
   }
 
+  private lastHornTime = 0;
+
+  public playVehicleHorn(): void {
+    // Respects the global sound mute/unmute button in top-right corner
+    if (!this.enabled) return;
+    this.ensureContext();
+    if (!this.ctx || !this.masterGain) return;
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+    const now = performance.now() / 1000;
+    if (now - this.lastHornTime < 1.8) return;
+    this.lastHornTime = now;
+
+    const t = this.ctx.currentTime;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1450;
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+    g.gain.setValueAtTime(0.13, t + 0.16);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+
+    const oscA = this.ctx.createOscillator();
+    oscA.type = 'sawtooth';
+    oscA.frequency.setValueAtTime(392, t);
+
+    const oscB = this.ctx.createOscillator();
+    oscB.type = 'triangle';
+    oscB.frequency.setValueAtTime(494, t);
+
+    oscA.connect(filter);
+    oscB.connect(filter);
+    filter.connect(g);
+    g.connect(this.masterGain);
+
+    oscA.start(t);
+    oscB.start(t);
+    oscA.stop(t + 0.25);
+    oscB.stop(t + 0.25);
+  }
+
   public playSheepBleat(): void {
     // Direct user touch interaction on a sheep plays a 1-second bleat ("beeee")
     this.ensureContext();

@@ -6,6 +6,7 @@ import {
   Camera,
   ChevronDown,
   ChevronUp,
+  CloudFog,
   CloudRain,
   Eye,
   Layers,
@@ -30,8 +31,16 @@ import {
   formatPlDate,
   getSeasonFromIsoDate,
 } from '../engine/scheduler';
+import {
+  Lang,
+  tr,
+  translatePhase,
+  translateScenarioName,
+  translateScenarioSummary,
+} from '../i18n/translations';
 
 interface Props {
+  lang: Lang;
   collapsed: boolean;
   onToggleCollapse: () => void;
   mode: AppMode;
@@ -59,6 +68,8 @@ interface Props {
   onToggleSimBars: () => void;
   season: SeasonId;
   onSeasonChange: (season: SeasonId) => void;
+  fogEnabled: boolean;
+  onToggleFog: () => void;
   activeTasksNow: ComputedTask[];
   scenarios: ScenarioDef[];
   activeScenarioId: string;
@@ -68,13 +79,6 @@ interface Props {
   cameraPreset: CameraPresetId;
   onSelectCameraPreset: (preset: CameraPresetId) => void;
 }
-
-const CAMERA_LABELS: { id: CameraPresetId; label: string }[] = [
-  { id: 'all', label: 'Całość' },
-  { id: 'h2_hrs', label: 'Wyspa H2 i HRS' },
-  { id: 'office_factory', label: 'Biuro i Fabryka' },
-  { id: 'oze', label: 'OZE' },
-];
 
 const PHASES: (ConstructionPhase | 'ALL')[] = [
   'ALL',
@@ -89,6 +93,7 @@ const PHASES: (ConstructionPhase | 'ALL')[] = [
 const ZONES: (ZoneId | 'ALL')[] = ['ALL', 'A', 'B', 'C', 'D', 'E', 'F'];
 
 export const BottomDock: React.FC<Props> = ({
+  lang,
   collapsed,
   onToggleCollapse,
   mode,
@@ -116,6 +121,8 @@ export const BottomDock: React.FC<Props> = ({
   onToggleSimBars,
   season,
   onSeasonChange,
+  fogEnabled,
+  onToggleFog,
   activeTasksNow,
   scenarios,
   activeScenarioId,
@@ -128,15 +135,22 @@ export const BottomDock: React.FC<Props> = ({
   const currentIso = addDaysToIso(startDate, Math.round(currentDay));
   const autoSeason = mode === '4d' ? getSeasonFromIsoDate(currentIso) : 'summer';
   const seasonLabelMap: Record<Exclude<SeasonId, 'auto' | 'off'>, string> = {
-    spring: 'Wiosna',
-    summer: 'Lato',
-    autumn: 'Jesień',
-    winter: 'Zima',
+    spring: tr(lang, 'seasonSpring'),
+    summer: tr(lang, 'seasonSummer'),
+    autumn: tr(lang, 'seasonAutumn'),
+    winter: tr(lang, 'seasonWinter'),
   };
+
+  const cameraLabels: { id: CameraPresetId; label: string }[] = [
+    { id: 'all', label: tr(lang, 'camAll') },
+    { id: 'h2_hrs', label: tr(lang, 'camH2Hrs') },
+    { id: 'office_factory', label: tr(lang, 'camOfficeFactory') },
+    { id: 'oze', label: tr(lang, 'camOze') },
+  ];
+
   const currentScenario =
     scenarios.find((s) => s.id === activeScenarioId) || scenarios[0];
 
-  // Calculate live balance for current scenario
   const ozeMw =
     (currentScenario?.objectTelemetry.wind_turbine?.powerMw || 0) +
     (currentScenario?.objectTelemetry.pv_field?.powerMw || 0);
@@ -147,13 +161,13 @@ export const BottomDock: React.FC<Props> = ({
   );
 
   const renderTimelineControls = () => (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onTogglePlay}
           className="flex items-center justify-center w-9 h-9 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors cursor-pointer shrink-0"
-          title={isPlaying ? 'Pauza' : 'Odtwórz harmonogram 4D'}
+          title={isPlaying ? tr(lang, 'pauseTitle') : tr(lang, 'playTitle')}
         >
           {isPlaying ? (
             <Pause className="w-4 h-4" />
@@ -165,14 +179,14 @@ export const BottomDock: React.FC<Props> = ({
           type="button"
           onClick={() => onDayChange(0)}
           className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#162133] hover:bg-[#1e2d44] text-slate-300 border border-slate-800 transition-colors cursor-pointer shrink-0"
-          title="Resetuj do 2027-03-01"
+          title={tr(lang, 'resetTitle')}
         >
           <RotateCcw className="w-4 h-4" />
         </button>
         <select
           value={playSpeedDaysPerSec}
           onChange={(e) => onPlaySpeedChange(Number(e.target.value))}
-          aria-label="Prędkość symulacji 4D"
+          aria-label={tr(lang, 'speedAria')}
           className="h-9 px-2 text-xs font-mono-tabular bg-[#162133] text-slate-200 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-500 cursor-pointer"
         >
           <option value={2}>2 d/s</option>
@@ -183,7 +197,7 @@ export const BottomDock: React.FC<Props> = ({
       </div>
 
       {/* Timeline Slider */}
-      <div className="flex-1 min-w-[200px] flex flex-col gap-1">
+      <div className="flex-1 min-w-[230px] flex flex-col gap-1">
         <input
           type="range"
           min={0}
@@ -192,19 +206,24 @@ export const BottomDock: React.FC<Props> = ({
           value={currentDay}
           onChange={(e) => onDayChange(Number(e.target.value))}
           className="bim-slider w-full"
-          aria-label="Oś czasu budowy 4D"
+          aria-label="4D timeline"
         />
-        <div className="flex items-center justify-between text-[11px] font-mono-tabular text-slate-400">
-          <span>Start: {formatPlDate(startDate)} (Dzień 0)</span>
-          <span className="text-amber-400 font-medium">
-            Dzień {Math.round(currentDay)} / {totalDays} · {formatPlDate(currentIso)}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] font-mono-tabular text-slate-400">
+          <span className="whitespace-nowrap">
+            {tr(lang, 'timelineStart')} {formatPlDate(startDate)} ({tr(lang, 'dayWord')} 0)
           </span>
-          <span>Odbiór: {formatPlDate(endDate)}</span>
+          <span className="text-amber-400 font-medium whitespace-nowrap">
+            {tr(lang, 'dayWord')} {Math.round(currentDay)} / {totalDays} ·{' '}
+            {formatPlDate(currentIso)}
+          </span>
+          <span className="whitespace-nowrap">
+            {tr(lang, 'timelineHandover')} {formatPlDate(endDate)}
+          </span>
         </div>
       </div>
 
       {/* Direct Date Input */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
         <input
           type="date"
           min={startDate}
@@ -218,18 +237,34 @@ export const BottomDock: React.FC<Props> = ({
             );
             onDayChange(d);
           }}
-          className="h-9 px-2.5 text-xs font-mono-tabular bg-[#162133] text-slate-200 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-500"
+          className="h-9 px-2.5 max-w-full text-xs font-mono-tabular bg-[#162133] text-slate-200 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-500"
         />
       </div>
     </div>
+  );
+
+  const renderFogToggle = () => (
+    <button
+      type="button"
+      onClick={onToggleFog}
+      title={tr(lang, 'fogTitle')}
+      className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+        fogEnabled
+          ? 'bg-[#1b293f] border-sky-500/60 text-sky-200'
+          : 'bg-[#162133] border-slate-800 text-slate-400 hover:text-slate-200'
+      }`}
+    >
+      <CloudFog className="w-3.5 h-3.5" />
+      <span>{tr(lang, 'fogLabel')}</span>
+    </button>
   );
 
   const hasPanelBelowHandle = !collapsed || mode === '4d';
 
   return (
     <div
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none"
-      style={{ width: 'min(980px, 95vw)' }}
+      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none"
+      style={{ width: 'min(1060px, calc(100vw - 1rem))' }}
     >
       {/* Collapse / Expand Handle */}
       <button
@@ -242,12 +277,12 @@ export const BottomDock: React.FC<Props> = ({
         {collapsed ? (
           <>
             <ChevronUp className="w-3.5 h-3.5 text-amber-400" />
-            <span>Pokaż sterowanie</span>
+            <span>{tr(lang, 'showControls')}</span>
           </>
         ) : (
           <>
             <ChevronDown className="w-3.5 h-3.5 text-amber-400" />
-            <span>Ukryj sterowanie</span>
+            <span>{tr(lang, 'hideControls')}</span>
           </>
         )}
       </button>
@@ -261,49 +296,49 @@ export const BottomDock: React.FC<Props> = ({
 
       {/* Main Dock Panel */}
       {!collapsed && (
-        <div className="pointer-events-auto w-full bg-[#0e1623]/96 border border-slate-700/80 rounded-xl shadow-2xl p-3.5 flex flex-col gap-3">
+        <div className="pointer-events-auto w-full max-h-[62dvh] overflow-y-auto bim-scroll bg-[#0e1623]/96 border border-slate-700/80 rounded-xl shadow-2xl p-3 sm:p-3.5 flex flex-col gap-3">
           {/* Row 1: Mode Switch + Camera Presets + View Toggles */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800 min-w-0">
             {/* Mode Segmented Switch */}
-            <div className="flex items-center gap-1 p-1 bg-[#162133] rounded-lg border border-slate-800">
+            <div className="flex items-center gap-1 p-1 bg-[#162133] rounded-lg border border-slate-800 shrink-0">
               <button
                 type="button"
                 onClick={() => onModeChange('4d')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === '4d'
                     ? 'bg-amber-500 text-slate-950 font-semibold'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Budowa 4D</span>
+                <span>{tr(lang, 'mode4d')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onModeChange('simulation')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === 'simulation'
                     ? 'bg-emerald-500 text-slate-950 font-semibold'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Zap className="w-3.5 h-3.5" />
-                <span>Symulacja pracy</span>
+                <span>{tr(lang, 'modeSim')}</span>
               </button>
             </div>
 
             {/* Camera Quick Presets */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-xs text-slate-400 mr-1 flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap min-w-0">
+              <span className="text-xs text-slate-400 mr-0.5 flex items-center gap-1 shrink-0">
                 <Camera className="w-3.5 h-3.5" />
-                Widok:
+                {tr(lang, 'viewLabel')}
               </span>
-              {CAMERA_LABELS.map((cam) => (
+              {cameraLabels.map((cam) => (
                 <button
                   key={cam.id}
                   type="button"
                   onClick={() => onSelectCameraPreset(cam.id)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     cameraPreset === cam.id
                       ? 'bg-slate-200 text-slate-900'
                       : 'bg-[#162133] text-slate-300 hover:bg-[#1e2d44] hover:text-white border border-slate-800'
@@ -315,12 +350,12 @@ export const BottomDock: React.FC<Props> = ({
             </div>
 
             {/* Scene Layers & Prace / Media Bars Button */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap min-w-0">
               {mode === '4d' ? (
                 <button
                   type="button"
                   onClick={onToggleWorkBars}
-                  title="Pokaż lub ukryj 6 kolorowych pasków postępu prac nad każdym obiektem"
+                  title={tr(lang, 'btnWorksTitle')}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     showWorkBars
                       ? 'bg-[#2a1b3d] border-purple-500/70 text-purple-200'
@@ -328,13 +363,13 @@ export const BottomDock: React.FC<Props> = ({
                   }`}
                 >
                   <BarChart3 className="w-3.5 h-3.5" />
-                  <span>Prace</span>
+                  <span>{tr(lang, 'btnWorks')}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onToggleSimBars}
-                  title="Pokaż lub ukryj paski produkcji (+) i zapotrzebowania (-) dla 5 sieci mediów"
+                  title={tr(lang, 'btnMediaTitle')}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     showSimBars
                       ? 'bg-emerald-950/80 border-emerald-500/70 text-emerald-200'
@@ -342,7 +377,7 @@ export const BottomDock: React.FC<Props> = ({
                   }`}
                 >
                   <Activity className="w-3.5 h-3.5" />
-                  <span>Media (P/Z)</span>
+                  <span>{tr(lang, 'btnMedia')}</span>
                 </button>
               )}
               <button
@@ -355,7 +390,7 @@ export const BottomDock: React.FC<Props> = ({
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Strefy A–F</span>
+                <span>{tr(lang, 'btnZones')}</span>
               </button>
               {mode === '4d' && (
                 <button
@@ -368,7 +403,7 @@ export const BottomDock: React.FC<Props> = ({
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Szkic przed startem</span>
+                  <span>{tr(lang, 'btnGhost')}</span>
                 </button>
               )}
             </div>
@@ -376,15 +411,15 @@ export const BottomDock: React.FC<Props> = ({
 
           {/* Row 2: Mode-specific controls */}
           {mode === '4d' ? (
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2.5 min-w-0">
               {/* Timeline Playback + Slider + Date Input */}
               {renderTimelineControls()}
 
               {/* Filters & Active Tasks Summary */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs min-w-0">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <label className="flex items-center gap-1.5 text-slate-400">
-                    <span>Strefa:</span>
+                    <span>{tr(lang, 'zoneFilter')}</span>
                     <select
                       value={zoneFilter}
                       onChange={(e) =>
@@ -394,14 +429,16 @@ export const BottomDock: React.FC<Props> = ({
                     >
                       {ZONES.map((z) => (
                         <option key={z} value={z}>
-                          {z === 'ALL' ? 'Wszystkie (A–F)' : `Strefa ${z}`}
+                          {z === 'ALL'
+                            ? tr(lang, 'allZones')
+                            : `${tr(lang, 'zonePrefix')} ${z}`}
                         </option>
                       ))}
                     </select>
                   </label>
 
                   <label className="flex items-center gap-1.5 text-slate-400">
-                    <span>Branża / Etap:</span>
+                    <span>{tr(lang, 'phaseFilter')}</span>
                     <select
                       value={phaseFilter}
                       onChange={(e) =>
@@ -413,7 +450,9 @@ export const BottomDock: React.FC<Props> = ({
                     >
                       {PHASES.map((p) => (
                         <option key={p} value={p}>
-                          {p === 'ALL' ? 'Wszystkie branże' : p}
+                          {p === 'ALL'
+                            ? tr(lang, 'allPhases')
+                            : translatePhase(lang, p)}
                         </option>
                       ))}
                     </select>
@@ -424,79 +463,92 @@ export const BottomDock: React.FC<Props> = ({
                     <select
                       value={season}
                       onChange={(e) => onSeasonChange(e.target.value as SeasonId)}
-                      aria-label="Pora roku / opady"
+                      aria-label="Weather"
                       className="px-2 py-1 bg-[#162133] text-slate-200 border border-slate-800 rounded-md focus:outline-none focus:border-amber-500 cursor-pointer"
                     >
-                      <option value="auto">Pogoda: Auto ({seasonLabelMap[autoSeason]})</option>
-                      <option value="off">Pogoda: Wyłączony</option>
-                      <option value="spring">Wiosna (deszcz)</option>
-                      <option value="summer">Lato (deszcz)</option>
-                      <option value="autumn">Jesień (deszcz)</option>
-                      <option value="winter">Zima (śnieg)</option>
+                      <option value="auto">
+                        {tr(lang, 'weatherAuto')} ({seasonLabelMap[autoSeason]})
+                      </option>
+                      <option value="off">{tr(lang, 'weatherOff')}</option>
+                      <option value="spring">{tr(lang, 'weatherSpring')}</option>
+                      <option value="summer">{tr(lang, 'weatherSummer')}</option>
+                      <option value="autumn">{tr(lang, 'weatherAutumn')}</option>
+                      <option value="winter">{tr(lang, 'weatherWinter')}</option>
                     </select>
                   </label>
+
+                  {renderFogToggle()}
                 </div>
 
-                <div className="text-slate-300 truncate max-w-[440px]">
-                  <span className="text-slate-500 mr-1.5">Aktywne prace:</span>
+                <div className="text-slate-300 truncate max-w-full sm:max-w-[380px]">
+                  <span className="text-slate-500 mr-1.5">
+                    {tr(lang, 'activeWorks')}
+                  </span>
                   {activeTasksNow.length > 0 ? (
                     <span>
                       {activeTasksNow.length === 1
                         ? activeTasksNow[0].name
-                        : `${activeTasksNow[0].name} (+${activeTasksNow.length - 1} inne)`}
+                        : `${activeTasksNow[0].name} (+${activeTasksNow.length - 1} ${tr(lang, 'otherSuffix')})`}
                     </span>
                   ) : currentDay >= totalDays ? (
                     <span className="text-emerald-400">
-                      Inwestycja przekazana do eksploatacji
+                      {tr(lang, 'handedOverDone')}
                     </span>
                   ) : (
-                    <span>Przerwa międzyetapowa</span>
+                    <span>{tr(lang, 'interPhaseBreak')}</span>
                   )}
                 </div>
               </div>
             </div>
           ) : (
             /* Simulation Mode Controls */
-            <div className="flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-slate-400 mr-1">Scenariusz:</span>
+            <div className="flex flex-col gap-2.5 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span className="text-xs text-slate-400 mr-1">
+                    {tr(lang, 'scenarioLabel')}
+                  </span>
                   {scenarios.map((sc) => (
                     <button
                       key={sc.id}
                       type="button"
                       onClick={() => onScenarioChange(sc.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         sc.id === activeScenarioId
                           ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                           : 'bg-[#162133] border-slate-800 text-slate-300 hover:text-white'
                       }`}
                     >
-                      {sc.name}
+                      {translateScenarioName(lang, sc.id, sc.name)}
                     </button>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
                   <label className="flex items-center gap-1.5 text-slate-400">
                     <CloudRain className="w-3.5 h-3.5 text-sky-400" />
                     <select
                       value={season}
                       onChange={(e) => onSeasonChange(e.target.value as SeasonId)}
-                      aria-label="Pora roku / opady"
+                      aria-label="Weather"
                       className="px-2 py-1 bg-[#162133] text-slate-200 border border-slate-800 rounded-md cursor-pointer"
                     >
-                      <option value="auto">Pogoda: Auto (Lato)</option>
-                      <option value="off">Pogoda: Wyłączony</option>
-                      <option value="spring">Wiosna (deszcz)</option>
-                      <option value="summer">Lato (deszcz)</option>
-                      <option value="autumn">Jesień (deszcz)</option>
-                      <option value="winter">Zima (śnieg)</option>
+                      <option value="auto">
+                        {tr(lang, 'weatherAuto')} ({tr(lang, 'seasonSummer')})
+                      </option>
+                      <option value="off">{tr(lang, 'weatherOff')}</option>
+                      <option value="spring">{tr(lang, 'weatherSpring')}</option>
+                      <option value="summer">{tr(lang, 'weatherSummer')}</option>
+                      <option value="autumn">{tr(lang, 'weatherAutumn')}</option>
+                      <option value="winter">{tr(lang, 'weatherWinter')}</option>
                     </select>
                   </label>
-                  <div className="flex items-center gap-2">
+
+                  {renderFogToggle()}
+
+                  <div className="flex items-center gap-1.5">
                     <Sliders className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Prędkość przepływów:</span>
+                    <span>{tr(lang, 'flowSpeedLabel')}</span>
                     <select
                       value={flowSpeedMultiplier}
                       onChange={(e) => onFlowSpeedChange(Number(e.target.value))}
@@ -510,36 +562,39 @@ export const BottomDock: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Clean unboxed telemetry summary with typographic separators */}
               {currentScenario && (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
-                  <p className="text-slate-300 truncate max-w-[540px]">
-                    {currentScenario.summary}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5 min-w-0">
+                  <p className="text-slate-300 truncate max-w-full sm:max-w-[520px]">
+                    {translateScenarioSummary(
+                      lang,
+                      currentScenario.id,
+                      currentScenario.summary
+                    )}
                   </p>
-                  <div className="flex items-center gap-2 font-mono-tabular text-slate-300 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-slate-300 shrink-0">
                     <span>
-                      Wiatr:{' '}
+                      {tr(lang, 'windLabel')}{' '}
                       <strong className="text-amber-300">
                         {currentScenario.windSpeedMs.toFixed(1)} m/s
                       </strong>
                     </span>
                     <span className="text-slate-600">·</span>
                     <span>
-                      OZE:{' '}
+                      {tr(lang, 'ozeLabel')}{' '}
                       <strong className="text-emerald-300">
                         {ozeMw.toFixed(2)} MW
                       </strong>
                     </span>
                     <span className="text-slate-600">·</span>
                     <span>
-                      Pobór wyspy:{' '}
+                      {tr(lang, 'demandLabel')}{' '}
                       <strong className="text-sky-300">
                         {demandMw.toFixed(2)} MW
                       </strong>
                     </span>
                     <span className="text-slate-600">·</span>
                     <span>
-                      Sieć:{' '}
+                      {tr(lang, 'gridLabel')}{' '}
                       <strong
                         className={
                           currentScenario.islandMode
@@ -550,10 +605,10 @@ export const BottomDock: React.FC<Props> = ({
                         }
                       >
                         {currentScenario.islandMode
-                          ? 'Wyspa (0,00 MW)'
+                          ? tr(lang, 'gridIsland')
                           : currentScenario.gridImportExportMw >= 0
-                            ? `+${currentScenario.gridImportExportMw.toFixed(2)} MW eksport`
-                            : `${currentScenario.gridImportExportMw.toFixed(2)} MW import`}
+                            ? `+${currentScenario.gridImportExportMw.toFixed(2)} MW ${tr(lang, 'gridExport')}`
+                            : `${currentScenario.gridImportExportMw.toFixed(2)} MW ${tr(lang, 'gridImport')}`}
                       </strong>
                     </span>
                   </div>
@@ -566,3 +621,4 @@ export const BottomDock: React.FC<Props> = ({
     </div>
   );
 };
+

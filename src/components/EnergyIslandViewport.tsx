@@ -53,6 +53,11 @@ interface Props {
   onWeatherChange?: (isRaining: boolean) => void;
   onUfoFlyover?: () => void;
   onSheepClick?: () => void;
+  onVehicleHorn?: () => void;
+  fogEnabled: boolean;
+  introActive: boolean;
+  onIntroProgress?: (progress: number) => void;
+  onIntroComplete?: () => void;
 }
 
 const CAMERA_PRESETS: Record<
@@ -95,6 +100,11 @@ export const EnergyIslandViewport: React.FC<Props> = ({
   onWeatherChange,
   onUfoFlyover,
   onSheepClick,
+  onVehicleHorn,
+  fogEnabled,
+  introActive,
+  onIntroProgress,
+  onIntroComplete,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -114,6 +124,8 @@ export const EnergyIslandViewport: React.FC<Props> = ({
     flowSpeedMultiplier,
     selection,
     computedTasks,
+    fogEnabled,
+    introActive,
   });
   stateRef.current = {
     mode,
@@ -129,6 +141,8 @@ export const EnergyIslandViewport: React.FC<Props> = ({
     flowSpeedMultiplier,
     selection,
     computedTasks,
+    fogEnabled,
+    introActive,
   };
 
   const onSelectRef = useRef(onSelect);
@@ -139,6 +153,12 @@ export const EnergyIslandViewport: React.FC<Props> = ({
   onUfoFlyoverRef.current = onUfoFlyover;
   const onSheepClickRef = useRef(onSheepClick);
   onSheepClickRef.current = onSheepClick;
+  const onVehicleHornRef = useRef(onVehicleHorn);
+  onVehicleHornRef.current = onVehicleHorn;
+  const onIntroProgressRef = useRef(onIntroProgress);
+  onIntroProgressRef.current = onIntroProgress;
+  const onIntroCompleteRef = useRef(onIntroComplete);
+  onIntroCompleteRef.current = onIntroComplete;
 
   const camAnimRef = useRef<{
     active: boolean;
@@ -158,6 +178,14 @@ export const EnergyIslandViewport: React.FC<Props> = ({
       camAnimRef.current.active = true;
     }
   }, [cameraPreset, cameraPresetTrigger]);
+
+  useEffect(() => {
+    if (!introActive) {
+      camAnimRef.current.pos.set(...CAMERA_PRESETS.all.pos);
+      camAnimRef.current.target.set(...CAMERA_PRESETS.all.target);
+      camAnimRef.current.active = true;
+    }
+  }, [introActive]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -202,7 +230,8 @@ export const EnergyIslandViewport: React.FC<Props> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#0f1724');
-    scene.fog = new THREE.FogExp2('#0f1724', 0.00145);
+    const horizonFog = new THREE.FogExp2('#1c2d42', 0.00112);
+    scene.fog = stateRef.current.fogEnabled ? horizonFog : null;
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -487,6 +516,7 @@ export const EnergyIslandViewport: React.FC<Props> = ({
 
     const applySceneState = (delta: number, elapsed: number) => {
       const st = stateRef.current;
+      scene.fog = st.fogEnabled ? horizonFog : null;
       zoneFrameGroup.visible = st.showZoneOverlays;
       if (st.showZoneOverlays) {
         for (const child of zoneFrameGroup.children) {
@@ -838,6 +868,7 @@ export const EnergyIslandViewport: React.FC<Props> = ({
         isLateConstruction,
         isSitePrepared,
         onUfoSpawn: () => onUfoFlyoverRef.current?.(),
+        onVehicleHorn: () => onVehicleHornRef.current?.(),
       });
 
       const rainingNow = trafficAndAtmosphere.isPrecipitating();
@@ -912,59 +943,111 @@ export const EnergyIslandViewport: React.FC<Props> = ({
       }
     };
 
+    // 5-second aerial intro flyover curves
+    const introPosCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(235, 52, 185),
+      new THREE.Vector3(175, 56, 98),
+      new THREE.Vector3(48, 72, 16),
+      new THREE.Vector3(...CAMERA_PRESETS.all.pos),
+    ]);
+    const introTargetCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(145, 10, 132),
+      new THREE.Vector3(98, 6, 100),
+      new THREE.Vector3(114, 6, 78),
+      new THREE.Vector3(...CAMERA_PRESETS.all.target),
+    ]);
+    const INTRO_DURATION = 5.0;
+    let introStartElapsed: number | null = null;
+    let wasIntroActive = false;
+
     const tick = () => {
       if (disposed) return;
       const delta = Math.min(0.08, clock.getDelta());
       const elapsed = clock.elapsedTime;
+      const introActiveNow = stateRef.current.introActive;
 
-      // Smooth damped camera preset transitions
-      if (camAnimRef.current.active) {
-        const lambda = 6.5;
-        camera.position.x = THREE.MathUtils.damp(
-          camera.position.x,
-          camAnimRef.current.pos.x,
-          lambda,
-          delta
-        );
-        camera.position.y = THREE.MathUtils.damp(
-          camera.position.y,
-          camAnimRef.current.pos.y,
-          lambda,
-          delta
-        );
-        camera.position.z = THREE.MathUtils.damp(
-          camera.position.z,
-          camAnimRef.current.pos.z,
-          lambda,
-          delta
-        );
-
-        controls.target.x = THREE.MathUtils.damp(
-          controls.target.x,
-          camAnimRef.current.target.x,
-          lambda,
-          delta
-        );
-        controls.target.y = THREE.MathUtils.damp(
-          controls.target.y,
-          camAnimRef.current.target.y,
-          lambda,
-          delta
-        );
-        controls.target.z = THREE.MathUtils.damp(
-          controls.target.z,
-          camAnimRef.current.target.z,
-          lambda,
-          delta
-        );
-
-        _tmpTargetPos.copy(camAnimRef.current.pos);
-        _tmpCamTarget.copy(camAnimRef.current.target);
-        if (
-          camera.position.distanceTo(_tmpTargetPos) < 0.35 &&
-          controls.target.distanceTo(_tmpCamTarget) < 0.25
-        ) {
+      if (introActiveNow) {
+        if (!wasIntroActive) {
+          introStartElapsed = elapsed;
+          wasIntroActive = true;
           camAnimRef.current.active = false;
+        }
+        controls.enabled = false;
+        const startT = introStartElapsed ?? elapsed;
+        const rawP = THREE.MathUtils.clamp((elapsed - startT) / INTRO_DURATION, 0, 1);
+        // Smooth ease-in-out cubic
+        const eased =
+          rawP < 0.5
+            ? 4 * rawP * rawP * rawP
+            : 1 - Math.pow(-2 * rawP + 2, 3) / 2;
+
+        introPosCurve.getPointAt(eased, _tmpTargetPos);
+        introTargetCurve.getPointAt(eased, _tmpCamTarget);
+        camera.position.copy(_tmpTargetPos);
+        controls.target.copy(_tmpCamTarget);
+        onIntroProgressRef.current?.(rawP);
+
+        if (rawP >= 1) {
+          wasIntroActive = false;
+          introStartElapsed = null;
+          controls.enabled = true;
+          onIntroCompleteRef.current?.();
+        }
+      } else {
+        if (wasIntroActive) {
+          wasIntroActive = false;
+          introStartElapsed = null;
+          controls.enabled = true;
+        }
+        // Smooth damped camera preset transitions
+        if (camAnimRef.current.active) {
+          const lambda = 6.5;
+          camera.position.x = THREE.MathUtils.damp(
+            camera.position.x,
+            camAnimRef.current.pos.x,
+            lambda,
+            delta
+          );
+          camera.position.y = THREE.MathUtils.damp(
+            camera.position.y,
+            camAnimRef.current.pos.y,
+            lambda,
+            delta
+          );
+          camera.position.z = THREE.MathUtils.damp(
+            camera.position.z,
+            camAnimRef.current.pos.z,
+            lambda,
+            delta
+          );
+
+          controls.target.x = THREE.MathUtils.damp(
+            controls.target.x,
+            camAnimRef.current.target.x,
+            lambda,
+            delta
+          );
+          controls.target.y = THREE.MathUtils.damp(
+            controls.target.y,
+            camAnimRef.current.target.y,
+            lambda,
+            delta
+          );
+          controls.target.z = THREE.MathUtils.damp(
+            controls.target.z,
+            camAnimRef.current.target.z,
+            lambda,
+            delta
+          );
+
+          _tmpTargetPos.copy(camAnimRef.current.pos);
+          _tmpCamTarget.copy(camAnimRef.current.target);
+          if (
+            camera.position.distanceTo(_tmpTargetPos) < 0.35 &&
+            controls.target.distanceTo(_tmpCamTarget) < 0.25
+          ) {
+            camAnimRef.current.active = false;
+          }
         }
       }
 
