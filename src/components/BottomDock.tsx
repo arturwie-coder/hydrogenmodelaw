@@ -37,10 +37,13 @@ import {
   translatePhase,
   translateScenarioName,
   translateScenarioSummary,
+  translateTaskName,
 } from '../i18n/translations';
 
 interface Props {
   lang: Lang;
+  drawerOpen: boolean;
+  sequenceStatusText: string | null;
   collapsed: boolean;
   onToggleCollapse: () => void;
   mode: AppMode;
@@ -94,6 +97,8 @@ const ZONES: (ZoneId | 'ALL')[] = ['ALL', 'A', 'B', 'C', 'D', 'E', 'F'];
 
 export const BottomDock: React.FC<Props> = ({
   lang,
+  drawerOpen,
+  sequenceStatusText,
   collapsed,
   onToggleCollapse,
   mode,
@@ -263,8 +268,11 @@ export const BottomDock: React.FC<Props> = ({
 
   return (
     <div
-      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none"
-      style={{ width: 'min(1060px, calc(100vw - 1rem))' }}
+      className={`fixed bottom-3 sm:bottom-4 z-20 flex flex-col items-center pointer-events-none transition-[left,width,transform] duration-200 ${
+        drawerOpen
+          ? 'left-1/2 -translate-x-1/2 w-[min(1060px,calc(100vw-1rem))] md:left-4 md:translate-x-0 md:w-[min(1060px,calc(100vw-clamp(300px,33vw,400px)-2.75rem))]'
+          : 'left-1/2 -translate-x-1/2 w-[min(1060px,calc(100vw-1rem))]'
+      }`}
     >
       {/* Collapse / Expand Handle */}
       <button
@@ -487,8 +495,16 @@ export const BottomDock: React.FC<Props> = ({
                   {activeTasksNow.length > 0 ? (
                     <span>
                       {activeTasksNow.length === 1
-                        ? activeTasksNow[0].name
-                        : `${activeTasksNow[0].name} (+${activeTasksNow.length - 1} ${tr(lang, 'otherSuffix')})`}
+                        ? translateTaskName(
+                            lang,
+                            activeTasksNow[0].id,
+                            activeTasksNow[0].name
+                          )
+                        : `${translateTaskName(
+                            lang,
+                            activeTasksNow[0].id,
+                            activeTasksNow[0].name
+                          )} (+${activeTasksNow.length - 1} ${tr(lang, 'otherSuffix')})`}
                     </span>
                   ) : currentDay >= totalDays ? (
                     <span className="text-emerald-400">
@@ -508,20 +524,29 @@ export const BottomDock: React.FC<Props> = ({
                   <span className="text-xs text-slate-400 mr-1">
                     {tr(lang, 'scenarioLabel')}
                   </span>
-                  {scenarios.map((sc) => (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      onClick={() => onScenarioChange(sc.id)}
-                      className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        sc.id === activeScenarioId
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                          : 'bg-[#162133] border-slate-800 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {translateScenarioName(lang, sc.id, sc.name)}
-                    </button>
-                  ))}
+                  {scenarios.map((sc) => {
+                    const isActive = sc.id === activeScenarioId;
+                    const activeClass =
+                      sc.kind === 'shutdown'
+                        ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                        : sc.kind === 'startup'
+                          ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                          : 'bg-emerald-500/20 border-emerald-400 text-emerald-200';
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => onScenarioChange(sc.id)}
+                        className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isActive
+                            ? activeClass
+                            : 'bg-[#162133] border-slate-800 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {translateScenarioName(lang, sc.id, sc.name, sc.nameEn)}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
@@ -562,13 +587,33 @@ export const BottomDock: React.FC<Props> = ({
                 </div>
               </div>
 
+              {sequenceStatusText && (
+                <div
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium ${
+                    currentScenario?.kind === 'shutdown'
+                      ? 'bg-rose-950/45 border-rose-500/50 text-rose-200'
+                      : 'bg-amber-950/45 border-amber-500/50 text-amber-200'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 animate-pulse ${
+                      currentScenario?.kind === 'shutdown'
+                        ? 'bg-rose-400'
+                        : 'bg-amber-400'
+                    }`}
+                  />
+                  <span className="truncate">{sequenceStatusText}</span>
+                </div>
+              )}
+
               {currentScenario && (
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5 min-w-0">
                   <p className="text-slate-300 truncate max-w-full sm:max-w-[520px]">
                     {translateScenarioSummary(
                       lang,
                       currentScenario.id,
-                      currentScenario.summary
+                      currentScenario.summary,
+                      currentScenario.summaryEn
                     )}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-slate-300 shrink-0">

@@ -30,14 +30,22 @@ import {
   getPipe4DStatus,
   getSeasonFromIsoDate,
 } from '../engine/scheduler';
+import {
+  ArrowVisualState,
+  SequenceRuntimeState,
+  evaluateSequenceState,
+} from '../engine/scenarioSequence';
 import { TrafficAndAtmosphereManager } from '../engine/trafficAndAtmosphere';
 
 interface Props {
+  lang?: 'pl' | 'en';
   project: ProjectModel;
   computedTasks: ComputedTask[];
   mode: AppMode;
   currentDay: number;
   activeScenario: ScenarioDef;
+  scenarioTrigger: number;
+  onSequenceAutoSwitch?: () => void;
   zoneFilter: ZoneId | 'ALL';
   phaseFilter: ConstructionPhase | 'ALL';
   showPreStartGhost: boolean;
@@ -78,13 +86,36 @@ const _tmpColorA = new THREE.Color('#475569');
 const _tmpColorCold = new THREE.Color('#06b6d4');
 const _tmpColorHot = new THREE.Color('#f59e0b');
 const _tmpColorSelect = new THREE.Color('#ffffff');
+const _arrowYellow = new THREE.Color('#facc15');
+const _arrowNavy = new THREE.Color('#1e3a8a');
+const _arrowRed = new THREE.Color('#ef4444');
+const _arrowBlack = new THREE.Color('#0f172a');
+const _arrowBlackEmissive = new THREE.Color('#334155');
+const _tmpArrowColor = new THREE.Color();
+
+function getArrowPaletteColor(tag: ArrowVisualState['colorFrom']): THREE.Color {
+  switch (tag) {
+    case 'yellow':
+      return _arrowYellow;
+    case 'navy':
+      return _arrowNavy;
+    case 'red':
+      return _arrowRed;
+    case 'black':
+    default:
+      return _arrowBlack;
+  }
+}
 
 export const EnergyIslandViewport: React.FC<Props> = ({
+  lang = 'pl',
   project,
   computedTasks,
   mode,
   currentDay,
   activeScenario,
+  scenarioTrigger,
+  onSequenceAutoSwitch,
   zoneFilter,
   phaseFilter,
   showPreStartGhost,
@@ -111,9 +142,11 @@ export const EnergyIslandViewport: React.FC<Props> = ({
 
   // Store latest reactive state in refs so WebGL scene never tears down on UI changes
   const stateRef = useRef({
+    lang,
     mode,
     currentDay,
     activeScenario,
+    scenarioTrigger,
     zoneFilter,
     phaseFilter,
     showPreStartGhost,
@@ -128,9 +161,11 @@ export const EnergyIslandViewport: React.FC<Props> = ({
     introActive,
   });
   stateRef.current = {
+    lang,
     mode,
     currentDay,
     activeScenario,
+    scenarioTrigger,
     zoneFilter,
     phaseFilter,
     showPreStartGhost,
@@ -147,6 +182,8 @@ export const EnergyIslandViewport: React.FC<Props> = ({
 
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onSequenceAutoSwitchRef = useRef(onSequenceAutoSwitch);
+  onSequenceAutoSwitchRef.current = onSequenceAutoSwitch;
   const onWeatherChangeRef = useRef(onWeatherChange);
   onWeatherChangeRef.current = onWeatherChange;
   const onUfoFlyoverRef = useRef(onUfoFlyover);
@@ -514,6 +551,10 @@ export const EnergyIslandViewport: React.FC<Props> = ({
       frameId = window.setTimeout(poll, 5);
     }
 
+    let seqKey = '';
+    let seqStartElapsed: number | null = null;
+    let seqAutoSwitched = false;
+
     const applySceneState = (delta: number, elapsed: number) => {
       const st = stateRef.current;
       scene.fog = st.fogEnabled ? horizonFog : null;
@@ -544,6 +585,30 @@ export const EnergyIslandViewport: React.FC<Props> = ({
           ? computeObject4DStates(st.currentDay, st.computedTasks, project.objects)
           : null;
 
+      // Evaluate shutdown / startup sequential state when active in simulation mode
+      let seqState: SequenceRuntimeState | null = null;
+      const scenKind = st.activeScenario.kind;
+      if (
+        st.mode === 'simulation' &&
+        (scenKind === 'shutdown' || scenKind === 'startup')
+      ) {
+        const nextKey = `${st.mode}:${st.activeScenario.id}:${st.scenarioTrigger}`;
+        if (nextKey !== seqKey || seqStartElapsed === null) {
+          seqKey = nextKey;
+          seqStartElapsed = elapsed;
+          seqAutoSwitched = false;
+        }
+        seqState = evaluateSequenceState(scenKind, elapsed - seqStartElapsed);
+        if (scenKind === 'startup' && seqState.completed && !seqAutoSwitched) {
+          seqAutoSwitched = true;
+          onSequenceAutoSwitchRef.current?.();
+        }
+      } else {
+        seqKey = '';
+        seqStartElapsed = null;
+        seqAutoSwitched = false;
+      }
+
       const handoverTask = st.computedTasks.find(
         (t) => t.phase === 'Odbiór i przekazanie'
       );
@@ -570,6 +635,8 @@ export const EnergyIslandViewport: React.FC<Props> = ({
           handle.elecGroup.visible = true;
           handle.ghostGroup.visible = false;
 
+          const act = seqState ? (seqState.objectActivity[id] ?? 1) : 1;
+
           const dimGround = isGroundPad && !zoneMatches;
           for (const m of handle.materials) {
             m.opacity = dimGround ? 0.55 : 1;
@@ -579,7 +646,7 @@ export const EnergyIslandViewport: React.FC<Props> = ({
               m.emissiveIntensity = 0.24;
             } else if (m === handle.lampEmissiveMat) {
               m.emissive.set('#fde047');
-              m.emissiveIntensity = 1.1;
+              m.emissiveIntensity = 1.1 * act;
             } else {
               m.emissive.setHex(0x000000);
               m.emissiveIntensity = 0;
@@ -591,11 +658,52 @@ export const EnergyIslandViewport: React.FC<Props> = ({
             handle.progressGroup.visible = false;
           }
 
+          // Update 3D sequence indicator arrows (WYŁĄCZENIE / WŁĄCZENIE)
+          if (handle.arrowGroup && handle.arrowMat && handle.arrowBaseY !== undefined) {
+            const arrowSt = seqState?.arrows[id];
+            if (seqState && arrowSt && arrowSt.visible && handle.root.visible) {
+              handle.arrowGroup.visible = true;
+              const dropOffset = (1 - arrowSt.dropProgress) * 18;
+              const hoverOffset =
+                arrowSt.dropProgress >= 0.99 ? Math.sin(elapsed * 3.4) * 0.16 : 0;
+              handle.arrowGroup.position.y =
+                handle.arrowBaseY + dropOffset + hoverOffset;
+
+              const cFrom = getArrowPaletteColor(arrowSt.colorFrom);
+              const cTo = getArrowPaletteColor(arrowSt.colorTo);
+              _tmpArrowColor.lerpColors(cFrom, cTo, arrowSt.colorBlend);
+              handle.arrowMat.color.copy(_tmpArrowColor);
+
+              const isNearBlack =
+                arrowSt.colorFrom === 'black' &&
+                arrowSt.colorTo === 'yellow' &&
+                arrowSt.colorBlend < 0.22;
+              if (isNearBlack) {
+                handle.arrowMat.emissive.lerpColors(
+                  _arrowBlackEmissive,
+                  _arrowYellow,
+                  arrowSt.colorBlend
+                );
+                handle.arrowMat.emissiveIntensity = 0.25 + arrowSt.colorBlend * 0.4;
+              } else {
+                handle.arrowMat.emissive.copy(_tmpArrowColor);
+                handle.arrowMat.emissiveIntensity = 0.62;
+              }
+            } else {
+              handle.arrowGroup.visible = false;
+            }
+          }
+
           // Show Simulation 5-network Production (+) / Demand (-) bars
           if (handle.simBarsGroup) {
             handle.simBarsGroup.visible = st.showSimBars && handle.root.visible;
             if (handle.simBarsGroup.visible) {
-              const balances = computeObjectMediaBalances(id, st.activeScenario);
+              const balances = computeObjectMediaBalances(
+                id,
+                st.activeScenario,
+                st.lang,
+                act
+              );
               for (let i = 0; i < handle.simBars.length; i++) {
                 const bar = handle.simBars[i];
                 const bal = balances.find((b) => b.network === bar.network);
@@ -616,17 +724,20 @@ export const EnergyIslandViewport: React.FC<Props> = ({
             }
           }
 
-          // Wind turbine rotor animation proportional to scenario wind speed
+          // Wind turbine rotor animation proportional to scenario wind speed & sequence activity
           if (handle.rotorPivot) {
             const windFactor = Math.max(0.15, st.activeScenario.windSpeedMs / 8);
-            handle.rotorPivot.rotation.z -= delta * 1.45 * windFactor;
+            handle.rotorPivot.rotation.z -= delta * 1.45 * windFactor * act;
           }
           return;
         }
 
-        // Turn OFF simulation media bars in 4D Construction mode
+        // Turn OFF simulation media bars & sequence arrows in 4D Construction mode
         if (handle.simBarsGroup) {
           handle.simBarsGroup.visible = false;
+        }
+        if (handle.arrowGroup) {
+          handle.arrowGroup.visible = false;
         }
 
         // 4D Construction Mode
@@ -767,16 +878,22 @@ export const EnergyIslandViewport: React.FC<Props> = ({
         if (st.mode === 'simulation') {
           pHandle.root.visible = zoneMatches;
           const flowSpec = st.activeScenario.pipeFlows[pipeId];
-          const isActive = flowSpec?.active ?? false;
-          const intensity = flowSpec?.intensity ?? 0.5;
+          const pipeAct = seqState
+            ? Math.min(
+                seqState.objectActivity[pHandle.def.fromObject] ?? 1,
+                seqState.objectActivity[pHandle.def.toObject] ?? 1
+              )
+            : 1;
+          const isActive = (flowSpec?.active ?? false) && pipeAct > 0.04;
+          const intensity = (flowSpec?.intensity ?? 0.5) * (0.35 + 0.65 * pipeAct);
           const dir = flowSpec?.direction ?? 1;
 
-          pHandle.tubeMat.opacity = isActive ? 0.96 : 0.42;
-          pHandle.tubeMat.transparent = !isActive;
+          pHandle.tubeMat.opacity = isActive ? 0.42 + 0.54 * pipeAct : 0.38;
+          pHandle.tubeMat.transparent = !isActive || pipeAct < 0.99;
           pHandle.tubeMat.emissiveIntensity = isSelected
             ? 0.75
             : isActive
-              ? 0.22
+              ? 0.04 + 0.19 * pipeAct
               : 0.02;
 
           for (const marker of pHandle.flowMarkers) {

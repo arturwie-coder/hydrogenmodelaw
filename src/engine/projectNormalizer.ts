@@ -14,6 +14,7 @@ import {
 interface ExternalJsonSchema {
   project?: {
     name_pl?: string;
+    name_en?: string;
     site_dimensions_m?: { width_x?: number; depth_z?: number };
     construction_start_date?: string;
   };
@@ -21,16 +22,19 @@ interface ExternalJsonSchema {
     id: string;
     build_no?: string;
     name_pl?: string;
+    name_en?: string;
     zone?: string;
     shape_type?: string;
     dimensions_m?: { x_or_diameter?: number; height_y?: number; z_or_length?: number };
     position_m?: { x?: number; y?: number; z?: number };
     safety_radius_m?: number;
     notes?: string;
+    notes_en?: string;
   }>;
   connections?: Array<{
     id: string;
     name_pl?: string;
+    name_en?: string;
     medium?: string;
     from_id?: string;
     to_id?: string;
@@ -42,11 +46,15 @@ interface ExternalJsonSchema {
     zone?: string;
     object_ids?: string[];
     name_pl?: string;
+    name_en?: string;
     phase?: string;
     duration_days?: number;
     predecessor_ids?: string[];
   }>;
-  scenarios?: Record<string, { name_pl?: string; description_pl?: string }>;
+  scenarios?: Record<
+    string,
+    { name_pl?: string; name_en?: string; description_pl?: string; description_en?: string }
+  >;
   operating_state?: Array<{
     object_id: string;
     name_pl?: string;
@@ -103,7 +111,14 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
     Array.isArray(candidate.scenarios) &&
     candidate.startDate
   ) {
-    return candidate as ProjectModel;
+    const existingIds = new Set(candidate.scenarios.map((s) => s.id));
+    const seqDefaults = DEFAULT_PROJECT.scenarios.filter(
+      (s) => (s.kind === 'shutdown' || s.kind === 'startup') && !existingIds.has(s.id)
+    );
+    return {
+      ...(candidate as ProjectModel),
+      scenarios: [...candidate.scenarios, ...seqDefaults],
+    };
   }
 
   // Case 2: External attached JSON format (Wyspa_Energetyczna_BIM4D_*.json)
@@ -138,9 +153,12 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
       id,
       code: eo.build_no ?? fallback?.code ?? id,
       name: eo.name_pl ?? fallback?.name ?? id,
+      nameEn: eo.name_en ?? fallback?.nameEn,
       zone: mapZone(eo.zone),
       category: fallback?.category ?? eo.zone ?? 'Obiekt technologiczny',
+      categoryEn: fallback?.categoryEn,
       description: eo.notes ?? fallback?.description ?? '',
+      descriptionEn: eo.notes_en ?? fallback?.descriptionEn,
       position: [
         eo.position_m?.x ?? fallback?.position[0] ?? 120,
         eo.position_m?.y ?? fallback?.position[1] ?? 0,
@@ -153,6 +171,7 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
       safetyRadiusM: eo.safety_radius_m ?? fallback?.safetyRadiusM ?? 0,
       nominalPowerKw: fallback?.nominalPowerKw,
       nominalCapacity: fallback?.nominalCapacity,
+      nominalCapacityEn: fallback?.nominalCapacityEn,
     });
   }
 
@@ -164,6 +183,7 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
     return {
       id: c.id,
       name: c.name_pl ?? c.id,
+      nameEn: c.name_en ?? fallbackPipe?.nameEn,
       network: net,
       fromObject: (c.from_id ?? 'bess_inverter_hub') as ObjectKind,
       toObject: (c.to_id ?? 'factory_plant') as ObjectKind,
@@ -179,6 +199,7 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
             : net === 'water'
               ? 'Woda'
               : 'Ciepło / Chłód'),
+      mediumLabelEn: fallbackPipe?.mediumLabelEn,
       points: (c.points_m ?? []).map((p) => [p.x, Math.max(0.4, p.y + yShift), p.z]),
     };
   });
@@ -186,6 +207,7 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
   const tasks: ScheduleTaskDef[] = (ext.schedule_tasks ?? []).map((t) => ({
     id: t.id,
     name: t.name_pl ?? t.id,
+    nameEn: t.name_en,
     zone: mapZone(t.zone),
     phase: mapPhase(t.phase),
     durationDays: t.duration_days ?? 1,
@@ -229,12 +251,18 @@ export function normalizeProjectJson(raw: unknown): ProjectModel {
           ...fallbackScen,
           id: scenId,
           name: sInfo.name_pl ?? fallbackScen.name,
+          nameEn: sInfo.name_en ?? fallbackScen.nameEn,
           summary: sInfo.description_pl ?? fallbackScen.summary,
+          summaryEn: sInfo.description_en ?? fallbackScen.summaryEn,
           gridImportExportMw: -gridVal,
           islandMode: scenId.includes('island') || gridVal === 0,
           objectTelemetry,
         };
       });
+      const seqDefaults = DEFAULT_PROJECT.scenarios.filter(
+        (ds) => ds.kind === 'shutdown' || ds.kind === 'startup'
+      );
+      scenarios = [...scenarios, ...seqDefaults];
     }
   }
 

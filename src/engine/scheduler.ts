@@ -351,14 +351,27 @@ export interface MediaBalanceItem {
 
 export function computeObjectMediaBalances(
   objId: ObjectKind,
-  scenario: ScenarioDef
+  scenario: ScenarioDef,
+  lang: 'pl' | 'en' = 'pl',
+  activityFactor = 1
 ): MediaBalanceItem[] {
   const tele = scenario.objectTelemetry[objId];
   const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
-  const pMw = tele?.powerMw ?? 0;
+  const act = Math.max(0, Math.min(1, activityFactor));
+  const isEn = lang === 'en';
+  const pMw = (tele?.powerMw ?? 0) * act;
+
+  const wProd = isEn ? 'prod.' : 'prod.';
+  const wDem = isEn ? 'dem.' : 'zap.';
+  const wOut = isEn ? 'out.' : 'wyd.';
+  const wRecov = isEn ? 'recov.' : 'odzysk';
+  const wCompr = isEn ? 'compr.' : 'spręż.';
+  const wCool = isEn ? 'cool.' : 'chłodz.';
+  const wHeat = isEn ? 'heat' : 'ciepła';
+  const wChilled = isEn ? 'cool.' : 'chłodu';
 
   let elVal = 0;
-  let elText = '0,00 MW';
+  let elText = isEn ? '0.00 MW' : '0,00 MW';
   let wVal = 0;
   let wText = '—';
   let h2Val = 0;
@@ -372,22 +385,22 @@ export function computeObjectMediaBalances(
     case 'wind_turbine':
     case 'pv_field':
       elVal = clamp1(pMw / 3.4);
-      elText = `+${pMw.toFixed(2)} MW prod.`;
+      elText = `+${pMw.toFixed(2)} MW ${wProd}`;
       break;
 
     case 'water_well': {
-      elVal = -Math.max(0.18, Math.abs(pMw) / 3.4);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const w = tele?.waterM3PerHour ?? 10;
+      elVal = act > 0.02 ? -Math.max(0.18 * act, Math.abs(pMw) / 3.4) : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const w = (tele?.waterM3PerHour ?? 10) * act;
       wVal = clamp1(w / 14);
-      wText = `+${w.toFixed(1)} m³/h wyd.`;
+      wText = `+${w.toFixed(1)} m³/h ${wOut}`;
       break;
     }
 
     case 'water_treatment': {
-      elVal = -Math.max(0.18, Math.abs(pMw) / 3.4);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const w = tele?.waterM3PerHour ?? 9;
+      elVal = act > 0.02 ? -Math.max(0.18 * act, Math.abs(pMw) / 3.4) : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const w = (tele?.waterM3PerHour ?? 9) * act;
       wVal = clamp1(w / 14);
       wText = `+${w.toFixed(1)} m³/h EDI`;
       break;
@@ -395,96 +408,121 @@ export function computeObjectMediaBalances(
 
     case 'electrolyzer': {
       elVal = clamp1(pMw / 3.4);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const suwW = scenario.objectTelemetry.water_treatment?.waterM3PerHour ?? 8;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const suwW = (scenario.objectTelemetry.water_treatment?.waterM3PerHour ?? 8) * act;
       wVal = -clamp1(suwW / 14);
-      wText = `-${suwW.toFixed(1)} m³/h zap.`;
-      const h2 = tele?.h2KgPerHour ?? 0;
+      wText = `-${suwW.toFixed(1)} m³/h ${wDem}`;
+      const h2 = Math.round((tele?.h2KgPerHour ?? 0) * act);
       h2Val = clamp1(h2 / 75);
-      h2Text = `+${h2} kg/h prod.`;
+      h2Text = `+${h2} kg/h ${wProd}`;
       if (h2 > 0) {
-        heatVal = 0.35;
-        heatText = '+0,45 MWth odzysk';
+        heatVal = 0.35 * act;
+        heatText = isEn
+          ? `+${(0.45 * act).toFixed(2)} MWth ${wRecov}`
+          : `+${(0.45 * act).toFixed(2).replace('.', ',')} MWth ${wRecov}`;
       }
       break;
     }
 
     case 'h2_compressor_dryer': {
-      elVal = -Math.max(0.22, Math.abs(pMw) / 2.2);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const h2 = tele?.h2KgPerHour ?? 0;
+      elVal = act > 0.02 ? -Math.max(0.22 * act, Math.abs(pMw) / 2.2) : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const h2 = Math.round((tele?.h2KgPerHour ?? 0) * act);
       h2Val = clamp1(h2 / 75);
-      h2Text = `+${h2} kg/h spręż.`;
-      coolVal = -0.24;
-      coolText = '-0,08 MW chłodz.';
+      h2Text = `+${h2} kg/h ${wCompr}`;
+      coolVal = -0.24 * act;
+      coolText = isEn
+        ? `-${(0.08 * act).toFixed(2)} MW ${wCool}`
+        : `-${(0.08 * act).toFixed(2).replace('.', ',')} MW ${wCool}`;
       break;
     }
 
     case 'h2_storage_main': {
       const soc = tele?.socPercent ?? 60;
-      h2Val = clamp1((soc / 100) * 0.85);
-      h2Text = `${soc}% bufor H2`;
+      h2Val = clamp1((soc / 100) * 0.85 * Math.max(0.2, act));
+      h2Text = isEn ? `${soc}% H2 buffer` : `${soc}% bufor H2`;
       break;
     }
 
     case 'h2_chiller_hrs':
-      elVal = -Math.max(0.2, Math.abs(pMw) / 1.5);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      coolVal = 0.65;
-      coolText = '+110 kW chłodu (-40°C)';
+      elVal = act > 0.02 ? -Math.max(0.2 * act, Math.abs(pMw) / 1.5) : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      coolVal = 0.65 * act;
+      coolText = isEn
+        ? `+${Math.round(110 * act)} kW cool (-40°C)`
+        : `+${Math.round(110 * act)} kW chłodu (-40°C)`;
       break;
 
     case 'hrs_buffer_high_p': {
-      elVal = -0.14;
-      elText = '-0,015 MW zap.';
+      elVal = -0.14 * act;
+      elText = isEn ? `${(-0.015 * act).toFixed(3)} MW ${wDem}` : '-0,015 MW zap.';
       const soc = tele?.socPercent ?? 75;
-      h2Val = clamp1((soc / 100) * 0.8);
+      h2Val = clamp1((soc / 100) * 0.8 * Math.max(0.2, act));
       h2Text = `${soc}% 700 bar`;
       break;
     }
 
     case 'hrs_dispenser': {
-      elVal = -Math.max(0.15, Math.abs(pMw) / 1.5);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const h2 = tele?.h2KgPerHour ?? 0;
+      elVal = act > 0.02 ? -Math.max(0.15 * act, Math.abs(pMw) / 1.5) : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const h2 = Math.round((tele?.h2KgPerHour ?? 0) * act);
       h2Val = -clamp1(h2 / 48);
-      h2Text = `-${h2} kg/h tankowanie`;
-      coolVal = -0.35;
-      coolText = '-0,06 MW chłód H2';
+      h2Text = isEn ? `-${h2} kg/h fueling` : `-${h2} kg/h tankowanie`;
+      coolVal = -0.35 * act;
+      coolText = isEn
+        ? `-${(0.06 * act).toFixed(2)} MW H2 cool`
+        : `-${(0.06 * act).toFixed(2).replace('.', ',')} MW chłód H2`;
       break;
     }
 
     case 'fuel_cell_chp':
-      elVal = pMw > 0 ? clamp1(pMw / 2.4) : 0;
-      elText = pMw > 0 ? `+${pMw.toFixed(2)} MW prod.` : '0,00 MW (postój)';
-      h2Val = pMw > 0 ? -0.78 : 0;
-      h2Text = pMw > 0 ? '-95 kg/h zap.' : '0 kg/h';
-      heatVal = pMw > 0 ? 0.78 : 0;
-      heatText = pMw > 0 ? '+1,40 MWth prod.' : '0 MWth';
+      elVal = pMw > 0.01 ? clamp1(pMw / 2.4) : 0;
+      elText =
+        pMw > 0.01
+          ? `+${pMw.toFixed(2)} MW ${wProd}`
+          : isEn
+            ? '0.00 MW (idle)'
+            : '0,00 MW (postój)';
+      h2Val = pMw > 0.01 ? -0.78 * act : 0;
+      h2Text = pMw > 0.01 ? `-${Math.round(95 * act)} kg/h ${wDem}` : '0 kg/h';
+      heatVal = pMw > 0.01 ? 0.78 * act : 0;
+      heatText =
+        pMw > 0.01
+          ? isEn
+            ? `+${(1.4 * act).toFixed(2)} MWth ${wProd}`
+            : `+${(1.4 * act).toFixed(2).replace('.', ',')} MWth ${wProd}`
+          : '0 MWth';
       break;
 
     case 'thermal_chiller_buffers': {
-      elVal = -Math.max(0.22, Math.abs(pMw) / 1.6);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const th = tele?.thermalMw ?? 1.4;
+      elVal = act > 0.02 ? -Math.max(0.22 * act, Math.abs(pMw) / 1.6) : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const th = (tele?.thermalMw ?? 1.4) * act;
       heatVal = clamp1(th / 2.6);
-      heatText = `+${(th * 0.6).toFixed(2)} MW ciepła`;
+      heatText = `+${(th * 0.6).toFixed(2)} MW ${wHeat}`;
       coolVal = clamp1(th / 2.8);
-      coolText = `+${(th * 0.4).toFixed(2)} MW chłodu`;
+      coolText = `+${(th * 0.4).toFixed(2)} MW ${wChilled}`;
       break;
     }
 
     case 'bess_inverter_hub': {
       const soc = tele?.socPercent ?? 60;
-      if (Math.abs(pMw) < 0.01) {
-        elVal = 0.12;
+      if (act < 0.05) {
+        elVal = 0;
+        elText = isEn ? `${soc}% SoC (isolated)` : `${soc}% SoC (odłączony)`;
+      } else if (Math.abs(pMw) < 0.01) {
+        elVal = 0.12 * act;
         elText = `${soc}% SoC (standby)`;
       } else if (pMw > 0) {
-        elVal = clamp1(Math.max(0.35, pMw / 1.6));
-        elText = `+${pMw.toFixed(2)} MW rozład. (${soc}%)`;
+        elVal = clamp1(Math.max(0.35 * act, pMw / 1.6));
+        elText = isEn
+          ? `+${pMw.toFixed(2)} MW disch. (${soc}%)`
+          : `+${pMw.toFixed(2)} MW rozład. (${soc}%)`;
       } else {
-        elVal = -clamp1(Math.max(0.35, Math.abs(pMw) / 1.6));
-        elText = `${pMw.toFixed(2)} MW ładow. (${soc}%)`;
+        elVal = -clamp1(Math.max(0.35 * act, Math.abs(pMw) / 1.6));
+        elText = isEn
+          ? `${pMw.toFixed(2)} MW chrg. (${soc}%)`
+          : `${pMw.toFixed(2)} MW ładow. (${soc}%)`;
       }
       break;
     }
@@ -492,48 +530,57 @@ export function computeObjectMediaBalances(
     case 'grid_connection':
       if (Math.abs(pMw) < 0.01) {
         elVal = 0;
-        elText = '0,00 MW (wyspa)';
+        elText = isEn ? '0.00 MW (island/open)' : '0,00 MW (wyspa)';
       } else if (pMw > 0) {
         elVal = clamp1(pMw / 2.0);
-        elText = `+${pMw.toFixed(2)} MW pobór KSE`;
+        elText = isEn ? `+${pMw.toFixed(2)} MW grid imp.` : `+${pMw.toFixed(2)} MW pobór KSE`;
       } else {
         elVal = -clamp1(Math.abs(pMw) / 2.0);
-        elText = `${Math.abs(pMw).toFixed(2)} MW eksport KSE`;
+        elText = isEn
+          ? `${Math.abs(pMw).toFixed(2)} MW grid exp.`
+          : `${Math.abs(pMw).toFixed(2)} MW eksport KSE`;
       }
       break;
 
     case 'factory_plant': {
       elVal = clamp1(pMw / 3.8);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      const thF = scenario.pipeFlows.conn_th_buffers_factory?.active ? -0.7 : 0;
-      const clF = scenario.pipeFlows.conn_cool_buffers_factory?.active ? -0.55 : 0;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      const thF = scenario.pipeFlows.conn_th_buffers_factory?.active ? -0.7 * act : 0;
+      const clF = scenario.pipeFlows.conn_cool_buffers_factory?.active ? -0.55 * act : 0;
       heatVal = thF;
-      heatText = scenario.pipeFlows.conn_th_buffers_factory?.rateLabel
-        ? `-${scenario.pipeFlows.conn_th_buffers_factory.rateLabel}`
-        : '-0,85 MW zap.';
+      const fHeatLabel = isEn
+        ? scenario.pipeFlows.conn_th_buffers_factory?.rateLabelEn ||
+          `0.85 MW ${wHeat}`
+        : scenario.pipeFlows.conn_th_buffers_factory?.rateLabel || '0,85 MW zap.';
+      heatText = act > 0.02 ? `-${fHeatLabel}` : '0 MW';
       coolVal = clF;
-      coolText = scenario.pipeFlows.conn_cool_buffers_factory?.rateLabel
-        ? `-${scenario.pipeFlows.conn_cool_buffers_factory.rateLabel}`
-        : '-0,50 MW zap.';
+      const fCoolLabel = isEn
+        ? scenario.pipeFlows.conn_cool_buffers_factory?.rateLabelEn ||
+          `0.50 MW ${wChilled}`
+        : scenario.pipeFlows.conn_cool_buffers_factory?.rateLabel || '0,50 MW zap.';
+      coolText = act > 0.02 ? `-${fCoolLabel}` : '0 MW';
       break;
     }
 
-    case 'office_building':
-      elVal = -Math.max(0.24, Math.abs(pMw) / 1.2);
-      elText = `${pMw.toFixed(2)} MW zap.`;
-      heatVal = -0.32;
-      heatText = scenario.pipeFlows.conn_th_buffers_office?.rateLabel
-        ? `-${scenario.pipeFlows.conn_th_buffers_office.rateLabel}`
-        : '-0,10 MW zap.';
-      coolVal = -0.28;
-      coolText = scenario.pipeFlows.conn_cool_buffers_office?.rateLabel
-        ? `-${scenario.pipeFlows.conn_cool_buffers_office.rateLabel}`
-        : '-0,08 MW zap.';
+    case 'office_building': {
+      elVal = -Math.max(0.24 * act, Math.abs(pMw) / 1.2);
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
+      heatVal = -0.32 * act;
+      const oHeatLabel = isEn
+        ? scenario.pipeFlows.conn_th_buffers_office?.rateLabelEn || `0.10 MW ${wHeat}`
+        : scenario.pipeFlows.conn_th_buffers_office?.rateLabel || '0,10 MW zap.';
+      heatText = `-${oHeatLabel}`;
+      coolVal = -0.28 * act;
+      const oCoolLabel = isEn
+        ? scenario.pipeFlows.conn_cool_buffers_office?.rateLabelEn || `0.08 MW ${wChilled}`
+        : scenario.pipeFlows.conn_cool_buffers_office?.rateLabel || '0,08 MW zap.';
+      coolText = `-${oCoolLabel}`;
       break;
+    }
 
     case 'site_lighting':
-      elVal = -0.18;
-      elText = `${pMw.toFixed(2)} MW zap.`;
+      elVal = -0.18 * act;
+      elText = `${pMw.toFixed(2)} MW ${wDem}`;
       break;
 
     default:
@@ -543,35 +590,35 @@ export function computeObjectMediaBalances(
   return [
     {
       network: 'electric',
-      label: 'Prąd SN/nN',
+      label: isEn ? 'Power MV/LV' : 'Prąd SN/nN',
       color: '#22c55e',
       normalized: elVal,
       valueLabel: elText,
     },
     {
       network: 'water',
-      label: 'Woda',
+      label: isEn ? 'Water' : 'Woda',
       color: '#0ea5e9',
       normalized: wVal,
       valueLabel: wText,
     },
     {
       network: 'hydrogen',
-      label: 'Wodór H2',
+      label: isEn ? 'Hydrogen H2' : 'Wodór H2',
       color: '#38bdf8',
       normalized: h2Val,
       valueLabel: h2Text,
     },
     {
       network: 'thermal_heat',
-      label: 'Ciepło',
+      label: isEn ? 'Heat' : 'Ciepło',
       color: '#ef4444',
       normalized: heatVal,
       valueLabel: heatText,
     },
     {
       network: 'thermal_cool',
-      label: 'Chłód',
+      label: isEn ? 'Cooling' : 'Chłód',
       color: '#f97316',
       normalized: coolVal,
       valueLabel: coolText,

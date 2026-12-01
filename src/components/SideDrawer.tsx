@@ -29,10 +29,16 @@ import {
   tr,
   translateMediaShort,
   translateNetworkName,
+  translateObjectCapacity,
   translateObjectCategory,
+  translateObjectDescription,
   translateObjectName,
   translatePhase,
+  translatePipeMedium,
+  translatePipeName,
   translateScenarioName,
+  translateTaskName,
+  translateTelemetryText,
 } from '../i18n/translations';
 
 const PHASE_PROGRESS_UI: {
@@ -174,7 +180,7 @@ export const SideDrawer: React.FC<Props> = ({
   };
 
   return (
-    <aside className="fixed top-14 right-3 sm:right-4 bottom-24 w-[min(430px,92vw)] z-20 bg-[#0e1623]/97 border border-slate-700/80 rounded-xl shadow-2xl flex flex-col overflow-hidden">
+    <aside className="fixed top-14 right-3 sm:right-4 bottom-16 md:bottom-4 w-[min(400px,92vw)] md:w-[clamp(300px,33vw,400px)] z-20 bg-[#0e1623]/97 border border-slate-700/80 rounded-xl shadow-2xl flex flex-col overflow-hidden">
       {/* Header + Tabs */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-[#121c2d]">
         <div className="flex items-center gap-1">
@@ -246,7 +252,7 @@ export const SideDrawer: React.FC<Props> = ({
                         className="flex items-center justify-between px-3 py-2 text-left text-xs bg-[#152031] hover:bg-[#1b2a40] border border-slate-800 rounded-lg transition-colors cursor-pointer"
                       >
                         <span className="text-slate-200 font-medium truncate">
-                          {translateObjectName(lang, o.id, o.name)}
+                          {translateObjectName(lang, o.id, o.name, o.nameEn)}
                         </span>
                         <span className="font-mono-tabular text-slate-400 shrink-0 ml-2">
                           {tr(lang, 'zonePrefix')} {o.zone}
@@ -270,17 +276,28 @@ export const SideDrawer: React.FC<Props> = ({
                       {translateObjectCategory(
                         lang,
                         selectedObj.id,
-                        selectedObj.category
+                        selectedObj.category,
+                        selectedObj.categoryEn
                       )}
                     </span>
                     <span>·</span>
                     <span className="font-mono-tabular">{selectedObj.code}</span>
                   </div>
                   <h3 className="text-base font-semibold text-white mt-1">
-                    {translateObjectName(lang, selectedObj.id, selectedObj.name)}
+                    {translateObjectName(
+                      lang,
+                      selectedObj.id,
+                      selectedObj.name,
+                      selectedObj.nameEn
+                    )}
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed mt-1.5">
-                    {selectedObj.description}
+                    {translateObjectDescription(
+                      lang,
+                      selectedObj.id,
+                      selectedObj.description,
+                      selectedObj.descriptionEn
+                    )}
                   </p>
                 </div>
 
@@ -304,7 +321,12 @@ export const SideDrawer: React.FC<Props> = ({
                         {tr(lang, 'nominalLabel')}
                       </div>
                       <div className="font-mono-tabular text-amber-300 mt-0.5">
-                        {selectedObj.nominalCapacity}
+                        {translateObjectCapacity(
+                          lang,
+                          selectedObj.id,
+                          selectedObj.nominalCapacity,
+                          selectedObj.nominalCapacityEn
+                        )}
                       </div>
                     </div>
                   )}
@@ -370,7 +392,8 @@ export const SideDrawer: React.FC<Props> = ({
                     <div className="space-y-2 pt-1 border-t border-slate-800/80">
                       {computeObjectMediaBalances(
                         selectedObj.id,
-                        activeScenario
+                        activeScenario,
+                        lang
                       ).map((item) => {
                         const absPct = Math.round(
                           Math.abs(item.normalized) * 50
@@ -465,12 +488,21 @@ export const SideDrawer: React.FC<Props> = ({
                         {translateScenarioName(
                           lang,
                           activeScenario.id,
-                          activeScenario.name
+                          activeScenario.name,
+                          activeScenario.nameEn
                         )}
                       </span>
                       <span className="text-emerald-300 font-medium text-right">
                         {activeScenario.objectTelemetry[selectedObj.id]
-                          ?.statusLabel || tr(lang, 'continuousOp')}
+                          ?.statusLabel
+                          ? translateTelemetryText(
+                              lang,
+                              activeScenario.objectTelemetry[selectedObj.id]
+                                .statusLabel,
+                              activeScenario.objectTelemetry[selectedObj.id]
+                                .statusLabelEn
+                            )
+                          : tr(lang, 'continuousOp')}
                       </span>
                     </div>
                     {activeScenario.objectTelemetry[selectedObj.id] && (
@@ -536,20 +568,27 @@ export const SideDrawer: React.FC<Props> = ({
                         p.fromObject === selectedObj.id ||
                         p.toObject === selectedObj.id
                     )
-                    .map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => onSelect({ type: 'pipe', id: p.id })}
-                        className="w-full flex items-center justify-between px-2.5 py-2 text-left text-xs bg-[#131d2d] hover:bg-[#1a273d] border border-slate-800 rounded-md transition-colors cursor-pointer"
-                      >
-                        <span className="text-slate-200 truncate">{p.name}</span>
-                        <span className="text-[11px] font-mono-tabular text-slate-400 ml-2 shrink-0">
-                          {activeScenario.pipeFlows[p.id]?.rateLabel ||
-                            p.mediumLabel}
-                        </span>
-                      </button>
-                    ))}
+                    .map((p) => {
+                      const pf = activeScenario.pipeFlows[p.id];
+                      const pipeLabel = pf?.rateLabel
+                        ? translateTelemetryText(lang, pf.rateLabel, pf.rateLabelEn)
+                        : translatePipeMedium(lang, p.id, p.mediumLabel, p.mediumLabelEn);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => onSelect({ type: 'pipe', id: p.id })}
+                          className="w-full flex items-center justify-between px-2.5 py-2 text-left text-xs bg-[#131d2d] hover:bg-[#1a273d] border border-slate-800 rounded-md transition-colors cursor-pointer"
+                        >
+                          <span className="text-slate-200 truncate">
+                            {translatePipeName(lang, p.id, p.name)}
+                          </span>
+                          <span className="text-[11px] font-mono-tabular text-slate-400 ml-2 shrink-0">
+                            {pipeLabel}
+                          </span>
+                        </button>
+                      );
+                    })}
                 </div>
               </div>
             )}
@@ -562,10 +601,16 @@ export const SideDrawer: React.FC<Props> = ({
                     {selectedPipe.diameterMm} mm
                   </div>
                   <h3 className="text-base font-semibold text-white mt-1">
-                    {selectedPipe.name}
+                    {translatePipeName(lang, selectedPipe.id, selectedPipe.name)}
                   </h3>
                   <p className="text-xs text-slate-300 mt-1">
-                    Medium: {selectedPipe.mediumLabel}
+                    Medium:{' '}
+                    {translatePipeMedium(
+                      lang,
+                      selectedPipe.id,
+                      selectedPipe.mediumLabel,
+                      selectedPipe.mediumLabelEn
+                    )}
                   </p>
                 </div>
 
@@ -584,7 +629,10 @@ export const SideDrawer: React.FC<Props> = ({
                         selectedPipe.fromObject,
                         project.objects.find(
                           (o) => o.id === selectedPipe.fromObject
-                        )?.name || selectedPipe.fromObject
+                        )?.name || selectedPipe.fromObject,
+                        project.objects.find(
+                          (o) => o.id === selectedPipe.fromObject
+                        )?.nameEn
                       )}
                     </button>
                   </div>
@@ -602,7 +650,10 @@ export const SideDrawer: React.FC<Props> = ({
                         selectedPipe.toObject,
                         project.objects.find(
                           (o) => o.id === selectedPipe.toObject
-                        )?.name || selectedPipe.toObject
+                        )?.name || selectedPipe.toObject,
+                        project.objects.find(
+                          (o) => o.id === selectedPipe.toObject
+                        )?.nameEn
                       )}
                     </button>
                   </div>
@@ -620,7 +671,11 @@ export const SideDrawer: React.FC<Props> = ({
                     </span>
                     <span className="font-mono-tabular text-emerald-300">
                       {activeScenario.pipeFlows[selectedPipe.id]?.active
-                        ? activeScenario.pipeFlows[selectedPipe.id].rateLabel
+                        ? translateTelemetryText(
+                            lang,
+                            activeScenario.pipeFlows[selectedPipe.id].rateLabel,
+                            activeScenario.pipeFlows[selectedPipe.id].rateLabelEn
+                          )
                         : tr(lang, 'noFlow')}
                     </span>
                   </div>
@@ -693,7 +748,7 @@ export const SideDrawer: React.FC<Props> = ({
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="text-slate-200 font-medium truncate">
-                        {t.name}
+                        {translateTaskName(lang, t.id, t.name)}
                       </span>
                       <span className="font-mono-tabular text-[11px] text-slate-400 shrink-0">
                         {t.durationDays}d

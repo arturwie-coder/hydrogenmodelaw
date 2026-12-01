@@ -55,6 +55,9 @@ export interface BuiltObjectHandle {
   progressBars: ProgressBarItem[];
   simBarsGroup?: THREE.Group;
   simBars: SimMediaBarItem[];
+  arrowGroup?: THREE.Group;
+  arrowMat?: THREE.MeshStandardMaterial;
+  arrowBaseY?: number;
   rotorPivot?: THREE.Group;
   hitBox: THREE.Mesh;
   materials: THREE.MeshStandardMaterial[];
@@ -265,6 +268,62 @@ function buildSimulationMediaBars(
   });
 
   return { group, items };
+}
+
+function buildSequenceArrow(
+  def: BimObjectDef
+): { group: THREE.Group; mat: THREE.MeshStandardMaterial; baseY: number } {
+  const [, H] = def.dimensions;
+  let roofTopY = H;
+  if (def.shape === 'cylinder_h') {
+    roofTopY = H / 2;
+  } else if (def.shape === 'turbine') {
+    roofTopY = 12;
+  } else if (def.shape === 'lighting') {
+    roofTopY = 9.5;
+  }
+
+  // Positioned cleanly above the 5 simulation media bars (roofTopY + 2.2 + 3.12 = roofTopY + 5.32)
+  const baseY = roofTopY + 7.1;
+
+  const group = new THREE.Group();
+  group.position.set(0, baseY, 0);
+  group.visible = false;
+
+  const scale =
+    def.id === 'factory_plant'
+      ? 1.45
+      : def.id === 'office_building' || def.id === 'pv_field' || def.id === 'wind_turbine'
+        ? 1.25
+        : 1.05;
+  group.scale.setScalar(scale);
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: '#facc15',
+    emissive: new THREE.Color('#facc15'),
+    emissiveIntensity: 0.58,
+    roughness: 0.28,
+    metalness: 0.22,
+  });
+
+  const tipGeo = new THREE.ConeGeometry(1.45, 2.3, 18);
+  tipGeo.rotateX(Math.PI); // tip points downward toward roof
+  const tip = new THREE.Mesh(tipGeo, mat);
+  tip.position.y = 1.15;
+  tip.castShadow = true;
+
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.24, 18), mat);
+  collar.position.y = 2.32;
+
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 3.2, 16), mat);
+  shaft.position.y = 3.95;
+  shaft.castShadow = true;
+
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.68, 0.45, 16), mat);
+  cap.position.y = 5.7;
+
+  group.add(tip, collar, shaft, cap);
+  return { group, mat, baseY };
 }
 
 export function buildBimObject(
@@ -816,6 +875,9 @@ export function buildBimObject(
   let progressBars: ProgressBarItem[] = [];
   let simBarsGroup: THREE.Group | undefined;
   let simBars: SimMediaBarItem[] = [];
+  let arrowGroup: THREE.Group | undefined;
+  let arrowMat: THREE.MeshStandardMaterial | undefined;
+  let arrowBaseY: number | undefined;
   if (def.id !== 'site_roads_prep') {
     const built = buildOverheadProgressBars(def);
     progressGroup = built.group;
@@ -826,6 +888,12 @@ export function buildBimObject(
     simBarsGroup = builtSim.group;
     simBars = builtSim.items;
     root.add(simBarsGroup);
+
+    const builtArrow = buildSequenceArrow(def);
+    arrowGroup = builtArrow.group;
+    arrowMat = builtArrow.mat;
+    arrowBaseY = builtArrow.baseY;
+    root.add(arrowGroup);
   }
 
   // Invisible raycast proxy hitbox
@@ -853,6 +921,9 @@ export function buildBimObject(
     progressBars,
     simBarsGroup,
     simBars,
+    arrowGroup,
+    arrowMat,
+    arrowBaseY,
     rotorPivot,
     hitBox: hitMesh,
     materials,

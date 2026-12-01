@@ -18,7 +18,8 @@ import { DrawerTab, SideDrawer } from './components/SideDrawer';
 import { AccessGateOverlay } from './components/AccessGateOverlay';
 import { IntroOverlay } from './components/IntroOverlay';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { Lang, tr } from './i18n/translations';
+import { Lang, tr, translateObjectName } from './i18n/translations';
+import { evaluateSequenceState } from './engine/scenarioSequence';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('pl');
@@ -47,6 +48,8 @@ export default function App() {
   const [activeScenarioId, setActiveScenarioId] = useState<string>(
     DEFAULT_PROJECT.scenarios[0].id
   );
+  const [scenarioTrigger, setScenarioTrigger] = useState<number>(0);
+  const [sequenceElapsed, setSequenceElapsed] = useState<number>(0);
   const [flowSpeedMultiplier, setFlowSpeedMultiplier] = useState<number>(1);
 
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('all');
@@ -101,6 +104,63 @@ export default function App() {
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying, mode, playSpeed, schedule.totalDays]);
+
+  // Sequence live status clock when WYŁĄCZENIE or WŁĄCZENIE is running
+  const isSequenceScenario =
+    mode === 'simulation' &&
+    (activeScenario.kind === 'shutdown' || activeScenario.kind === 'startup');
+
+  useEffect(() => {
+    if (!isSequenceScenario) {
+      setSequenceElapsed(0);
+      return;
+    }
+    const startMs = performance.now();
+    setSequenceElapsed(0);
+    const intervalId = window.setInterval(() => {
+      setSequenceElapsed((performance.now() - startMs) / 1000);
+    }, 160);
+    return () => window.clearInterval(intervalId);
+  }, [isSequenceScenario, activeScenario.id, scenarioTrigger]);
+
+  const sequenceStatusText = useMemo(() => {
+    if (
+      mode !== 'simulation' ||
+      (activeScenario.kind !== 'shutdown' && activeScenario.kind !== 'startup')
+    ) {
+      return null;
+    }
+    const seq = evaluateSequenceState(activeScenario.kind, sequenceElapsed);
+    const activeObj = seq.activeObjectId
+      ? project.objects.find((o) => o.id === seq.activeObjectId)
+      : undefined;
+    const objLabel = seq.activeObjectId
+      ? translateObjectName(
+          lang,
+          seq.activeObjectId,
+          activeObj?.name || seq.activeObjectId,
+          activeObj?.nameEn
+        )
+      : '';
+
+    if (activeScenario.kind === 'shutdown') {
+      if (seq.phaseTag === 'pre') return tr(lang, 'seqShutdownPre');
+      if (seq.phaseTag === 'done') return tr(lang, 'seqShutdownDone');
+      return `${tr(lang, 'seqShutdownStep')} ${objLabel} (${seq.completedCount}/${seq.totalSteps})`;
+    }
+
+    if (seq.phaseTag === 'pre') return tr(lang, 'seqStartupPre');
+    if (seq.phaseTag === 'hold' || seq.phaseTag === 'done') {
+      return tr(lang, 'seqStartupHold');
+    }
+    return `${tr(lang, 'seqStartupStep')} ${objLabel} (${seq.completedCount}/${seq.totalSteps})`;
+  }, [
+    mode,
+    activeScenario.kind,
+    sequenceElapsed,
+    project.objects,
+    lang,
+  ]);
 
   // Keyboard shortcuts (H = hide/show dock, Space = play/pause when in 4D mode)
   useEffect(() => {
@@ -206,7 +266,24 @@ export default function App() {
     setMode(nextMode);
     if (nextMode === 'simulation') {
       setIsPlaying(false);
+      setScenarioTrigger((n) => n + 1);
     }
+  };
+
+  const handleScenarioChange = (id: string) => {
+    setActiveScenarioId(id);
+    setScenarioTrigger((n) => n + 1);
+  };
+
+  const handleSequenceAutoSwitch = () => {
+    const standardScenarios = project.scenarios.filter(
+      (s) => s.kind !== 'shutdown' && s.kind !== 'startup'
+    );
+    const pool = standardScenarios.length > 0 ? standardScenarios : project.scenarios;
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setActiveScenarioId(pick.id);
+    setScenarioTrigger((n) => n + 1);
   };
 
   const handleApplyProjectJson = (nextProject: ProjectModel) => {
@@ -236,9 +313,66 @@ export default function App() {
     <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#0b111a] text-slate-100">
       {/* Slim 3-Zone Top Bar */}
       <header className="fixed top-0 inset-x-0 h-12 z-30 flex items-center justify-between gap-2 sm:gap-5 px-3 sm:px-5 bg-[#0e1623]/95 border-b border-slate-800">
-        {/* Zone 1: Brand Title */}
-        <div className="text-xs sm:text-sm font-semibold tracking-tight text-white truncate min-w-0">
-          {tr(lang, 'appTitle')}
+        {/* Zone 1: H2-AW Brand Icon + Title */}
+        <div className="flex items-center gap-2 min-w-0">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 32 32"
+            width="26"
+            height="26"
+            aria-hidden="true"
+            className="shrink-0 rounded-md shadow-sm"
+          >
+            <defs>
+              <linearGradient id="hdrBgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#0b111a" />
+                <stop offset="100%" stopColor="#132236" />
+              </linearGradient>
+              <linearGradient id="hdrAccentGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#38bdf8" />
+                <stop offset="100%" stopColor="#22c55e" />
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="6.5" fill="url(#hdrBgGrad)" />
+            <rect
+              x="1"
+              y="1"
+              width="30"
+              height="30"
+              rx="5.5"
+              fill="none"
+              stroke="url(#hdrAccentGrad)"
+              strokeWidth="1.4"
+              strokeOpacity="0.85"
+            />
+            <rect x="5" y="15.5" width="22" height="1.2" rx="0.6" fill="url(#hdrAccentGrad)" />
+            <text
+              x="16"
+              y="12.5"
+              textAnchor="middle"
+              fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+              fontWeight="800"
+              fontSize="9.5"
+              fill="#38bdf8"
+            >
+              H<tspan fontSize="6.8" dy="1.5" fill="#22c55e">2</tspan>
+            </text>
+            <text
+              x="16"
+              y="26.5"
+              textAnchor="middle"
+              fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+              fontWeight="800"
+              fontSize="8.8"
+              letterSpacing="0.8"
+              fill="#f8fafc"
+            >
+              AW
+            </text>
+          </svg>
+          <span className="text-xs sm:text-sm font-semibold tracking-tight text-white truncate">
+            {tr(lang, 'appTitle')}
+          </span>
         </div>
 
         {/* Zone 2: Clean Nav Links */}
@@ -403,11 +537,14 @@ export default function App() {
       {/* Full-screen 3D WebGL Viewport */}
       <main className="w-full h-full pt-12">
         <EnergyIslandViewport
+          lang={lang}
           project={project}
           computedTasks={schedule.tasks}
           mode={mode}
           currentDay={currentDay}
           activeScenario={activeScenario}
+          scenarioTrigger={scenarioTrigger}
+          onSequenceAutoSwitch={handleSequenceAutoSwitch}
           zoneFilter={zoneFilter}
           phaseFilter={phaseFilter}
           showPreStartGhost={showPreStartGhost}
@@ -435,6 +572,8 @@ export default function App() {
       {uiVisible && (
         <BottomDock
           lang={lang}
+          drawerOpen={drawerOpen}
+          sequenceStatusText={sequenceStatusText}
           collapsed={dockCollapsed}
           onToggleCollapse={() => setDockCollapsed((c) => !c)}
           mode={mode}
@@ -477,7 +616,7 @@ export default function App() {
           activeTasksNow={activeTasksNow}
           scenarios={project.scenarios}
           activeScenarioId={activeScenario.id}
-          onScenarioChange={setActiveScenarioId}
+          onScenarioChange={handleScenarioChange}
           flowSpeedMultiplier={flowSpeedMultiplier}
           onFlowSpeedChange={setFlowSpeedMultiplier}
           cameraPreset={cameraPreset}

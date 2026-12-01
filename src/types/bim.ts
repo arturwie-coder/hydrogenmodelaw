@@ -45,9 +45,12 @@ export interface BimObjectDef {
   id: ObjectKind;
   code: string;
   name: string;
+  nameEn?: string;
   zone: ZoneId;
   category: string;
+  categoryEn?: string;
   description: string;
+  descriptionEn?: string;
   position: [number, number, number];
   dimensions: [number, number, number];
   shape: 'box' | 'cylinder_v' | 'cylinder_h' | 'turbine' | 'pv' | 'lighting' | 'site';
@@ -56,11 +59,13 @@ export interface BimObjectDef {
   safetyRadiusM?: number;
   nominalPowerKw?: number;
   nominalCapacity?: string;
+  nominalCapacityEn?: string;
 }
 
 export interface ScheduleTaskDef {
   id: string;
   name: string;
+  nameEn?: string;
   zone: ZoneId;
   phase: ConstructionPhase;
   durationDays: number;
@@ -78,6 +83,7 @@ export interface ComputedTask extends ScheduleTaskDef {
 export interface PipeRouteDef {
   id: string;
   name: string;
+  nameEn?: string;
   network: NetworkType;
   fromObject: ObjectKind;
   toObject: ObjectKind;
@@ -85,6 +91,7 @@ export interface PipeRouteDef {
   phaseTaskId?: string;
   diameterMm: number;
   mediumLabel: string;
+  mediumLabelEn?: string;
   points: [number, number, number][];
 }
 
@@ -97,19 +104,24 @@ export interface ObjectTelemetrySpec {
   unitLabel?: string;
   displayValue?: number;
   statusLabel: string;
+  statusLabelEn?: string;
 }
 
 export interface PipeFlowSpec {
   active: boolean;
   direction: 1 | -1;
   rateLabel: string;
+  rateLabelEn?: string;
   intensity: number;
 }
 
 export interface ScenarioDef {
   id: string;
   name: string;
+  nameEn?: string;
   summary: string;
+  summaryEn?: string;
+  kind?: 'standard' | 'shutdown' | 'startup';
   windSpeedMs: number;
   solarIrradiancePct: number;
   gridImportExportMw: number;
